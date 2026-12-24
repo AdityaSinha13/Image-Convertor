@@ -1,5 +1,5 @@
 'use strict';
-/* PNG Studio Pro: shared helpers, settings, saving, ZIP and the image library. */
+/* PNG Studio Ultra: shared helpers, settings, saving, ZIP and the image library. */
 
 /* ---------- DOM ---------- */
 const $ = id => document.getElementById(id);
@@ -76,7 +76,7 @@ const PRESETS = [
 ];
 const DEFAULTS = {
   theme: 'system', accent: 'indigo', format: 'png', quality: 82, svgSide: 2000, naming: '{name}', auto: true, view: 'grid',
-  autoSave: false, saveAs: 'zip', keys: true, bg: '#ffffff', presets: PRESETS,
+  autoSave: false, rail: false, saveAs: 'zip', keys: true, bg: '#ffffff', presets: PRESETS,
 };
 const settings = structuredClone(DEFAULTS);
 try {

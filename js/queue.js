@@ -216,7 +216,7 @@ const options = {
       fillFields(q, () => { o.preset = ''; redraw(); }),
       h('details.more', { id: 'o-more', open: q.more || o.mode !== 'none' || o.maxKB > 0, ontoggle: e => { q.more = e.target.open; } }, h('summary', { id: 'o-sum' }, 'Size and names'),
         h('div', null, field('Dimensions', select('o-mode', [['none', 'Keep original size'], ['max', 'Limit the longest side'], ['box', 'Fit a width and height'], ['percent', 'Percentage']], o.mode, edit(v => { o.mode = v; if (v === 'max' && !o.w) o.w = 1920; if (v === 'box' && !(o.w && o.h)) { o.w = 1080; o.h = 1080; } }))),
-          sizeFields(q, edit), maxField(q, redraw), namingField(q))),
+          sizeFields(q, edit), maxField(q, redraw), ['jpg', 'png'].includes(o.format) && field('Print resolution', select('o-dpi', [['0', 'Leave unset'], ['72', '72 dpi'], ['96', '96 dpi'], ['150', '150 dpi'], ['300', '300 dpi'], ['600', '600 dpi']], String(o.dpi || 0), v => { o.dpi = +v; redraw(); }), 'Changes the printed size, not the pixels.'), namingField(q))),
       h('button.link', { type: 'button', id: 'o-savep', onclick: () => presetDialog({ ...pick(o), name: '' }) }, 'Save these options as a preset'),
       h('p.hint.foot', null, 'HEIC and SVG can be opened but not made: browsers have no HEIC writer, and turning a photo into SVG would only wrap it.'),
     ];

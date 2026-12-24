@@ -37,7 +37,7 @@ const HANDLERS = {
         const rgba = LIB.toRGBA8(p);
         return { w: p.width, h: p.height, pages: pages.length, orient: p.t274 && p.t274[0], buf: rgba.buffer.byteLength === rgba.length ? rgba.buffer : rgba.slice().buffer };
       },
-      encode: ({ buf, w, h, alpha }) => ({ buf: LIB.encodeImage(buf, w, h, { t282: [[300, 1]], t283: [[300, 1]], t296: [2], t305: ['PNG Studio Pro'], t338: [alpha ? 2 : 0] }) }),
+      encode: ({ buf, w, h, alpha }) => ({ buf: LIB.encodeImage(buf, w, h, { t282: [[300, 1]], t283: [[300, 1]], t296: [2], t305: ['PNG Studio Ultra'], t338: [alpha ? 2 : 0] }) }),
     };
   },
   png: LIB => ({ encode: ({ buf, w, h, colours }) => ({ buf: LIB.encode([buf], w, h, colours) }) }),
@@ -209,9 +209,9 @@ const rgba = c => c.x.getImageData(0, 0, c.width, c.height).data.buffer;
 async function decodeFile(file, kind, info = {}) {
   if (!file.size) throw new Known('This file is empty.');
   if (file.size > LIMITS.file) throw new Known(`This file is over ${size(LIMITS.file)}, which is more than the app opens.`);
-  if (kind === 'video') throw new Known('This is a video. PNG Studio Pro works with still images.');
+  if (kind === 'video') throw new Known('This is a video. PNG Studio Ultra works with still images.');
   if (kind === 'PDF') throw new Known('This is a PDF, not an image.');
-  if (!kind) throw new Known('This is not an image format PNG Studio Pro can read.');
+  if (!kind) throw new Known('This is not an image format PNG Studio Ultra can read.');
   const hs = await headerSize(file, kind);
   if (hs) { if (!hs[0] || !hs[1]) throw new Known(`This ${kind} could not be opened. It may be damaged or incomplete.`); guard(...hs); }
   try {
@@ -336,6 +336,12 @@ async function encode(c, format, q = 90, o = {}) {
   const buf = rgba(src), alpha = hasAlpha(buf);
   return done((await codec(format, 'encode', { buf, w, h: hh, alpha })).buf);
 }
+// Print resolution written into JPG and PNG headers. It changes the printed size, not the pixels.
+async function setDpi(blob, format, dpi) {
+  if (!dpi || !['jpg', 'png'].includes(format)) return blob; const b = new Uint8Array(await blob.arrayBuffer());
+  if (format === 'jpg') { if (b[2] === 0xff && b[3] === 0xe0) { b[13] = 1; b[14] = b[16] = dpi >> 8; b[15] = b[17] = dpi & 255; return new Blob([b], { type: blob.type }); } return new Blob([b.subarray(0, 2), new Uint8Array([255, 224, 0, 16, 74, 70, 73, 70, 0, 1, 1, 1, dpi >> 8, dpi & 255, dpi >> 8, dpi & 255, 0, 0]), b.subarray(2)], { type: blob.type }); }
+  const out = [b.subarray(0, 8)]; for (const s of pngParts(b)) { if (s.type === 'pHYs') continue; out.push(b.subarray(s.at, s.end)); if (s.type === 'IHDR') { const c = new Uint8Array(21), v = new DataView(c.buffer), m = Math.round(dpi / .0254); v.setUint32(0, 9); c.set([112, 72, 89, 115], 4); v.setUint32(8, m); v.setUint32(12, m); c[16] = 1; v.setUint32(17, await crc32(new Blob([c.subarray(4, 17)]))); out.push(c); } } return new Blob(out, { type: blob.type });
+}
 const hasAlpha = buf => { const a = new Uint8Array(buf); for (let i = 3; i < a.length; i += 4) if (a[i] < 255) return true; return false; };
 function bmp(buf, w, hh) {
   const s = new Uint8Array(buf), row = w * 3 + 3 & ~3, out = new Uint8Array(54 + row * hh), v = new DataView(out.buffer);
@@ -354,7 +360,7 @@ async function processImage(it, o, alive = () => true) {
   const check = () => { if (!alive()) throw new Stopped(); };
   const untouched = !it.edits && KIND[it.kind] === o.format, p = plan(it.w, it.h, o), sameSize = p.cw === it.w && p.ch === it.h && p.dw === it.w && p.dh === it.h;
   const fits = !o.maxKB || it.size <= o.maxKB * 1024;
-  if (untouched && sameSize && fits && !o.recompress && !(o.bg && it.alpha)) return { blob: it.file, w: it.w, h: it.h, kept: true, note: `Already ${FORMATS[o.format].label}, kept as it is.` };
+  if (untouched && sameSize && fits && !o.recompress && !o.dpi && !(o.bg && it.alpha)) return { blob: it.file, w: it.w, h: it.h, kept: true, note: `Already ${FORMATS[o.format].label}, kept as it is.` };
   check();
   const src = await loadSource(it); check();
   let c = resized(src, o), q = o.quality, blob = await encode(c, o.format, q, o), note = '';
@@ -380,6 +386,7 @@ async function processImage(it, o, alive = () => true) {
   if (blob.size > max) note = `Could not get under ${size(max)}. This is the smallest version made.`;
   if (untouched && sameSize && o.keepSmaller && blob.size >= it.size && fits) return { blob: it.file, w: it.w, h: it.h, kept: true, note: 'The original is already smaller, so it was kept.' };
   if (!note && it.note && it.kind !== 'SVG') note = it.note;
+  if (o.dpi) blob = await setDpi(blob, o.format, o.dpi);
   if (it.alpha && !FORMATS[o.format].alpha) note = (note ? note + ' ' : '') + `${FORMATS[o.format].label} has no transparency, so clear areas were filled.`;
   return { blob, w, h: hh, q, note };
 }

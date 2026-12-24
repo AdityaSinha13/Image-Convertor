@@ -138,7 +138,7 @@ views.edit = root => {
   function drawTabs() {
     fill(tabs, TABS.map(([k, t, ic]) => h('button', { type: 'button', role: 'tab', id: 't-' + k, 'aria-selected': String(memory.tab === k), onclick: () => { memory.tab = k; if (cropping && k !== 'crop') applyCrop(); drawTabs(); draw(); drawPanel(); } }, icon(ic), t)));
   }
-  const adj = (k, label, a = -100) => slider('a-' + k, label, a, 100, E.adj[k], live(v => { E.adj = { ...E.adj, [k]: v }; }), () => commit());
+  const adj = (k, label, a = -100) => slider('a-' + k, label, a, 100, E.adj[k] || 0, live(v => { E.adj = { ...E.adj, [k]: v }; }), () => commit());
   const panels = {
     crop() {
       const p = cropping && cropPx(), num = (k, l) => numberField('c-' + k, l, p[k], v => { const [w, hh] = ow(); if (k === 'w') box.w = clamp(v / w, .001, 1 - box.x); if (k === 'h') box.h = clamp(v / hh, .001, 1 - box.y); if (k === 'x') box.x = clamp(v / w, 0, 1 - box.w); if (k === 'y') box.y = clamp(v / hh, 0, 1 - box.h); ratio = 'free'; draw(); drawPanel(); }, { min: 0, zero: true });
@@ -148,10 +148,10 @@ views.edit = root => {
           h('div.row', null, btn('Apply crop', null, applyCrop, 'pri', { id: 'c-go' }), btn('Cancel', null, () => { cropping = false; draw(); drawPanel(); }, '', { id: 'c-no' }))]
           : h('div.row', null, btn(E.crop ? 'Change crop' : 'Crop', 'crop', startCrop, 'pri', { id: 'c-start' }), E.crop && btn('Remove crop', null, now(() => { E.crop = null; E.size = null; }), '', { id: 'c-off' })),
         h('div.field', null, h('span.lab', null, 'Rotate and flip'), h('div.row', null, iconBtn('Rotate left', 'rotl', () => rotate(-1)), iconBtn('Rotate right', 'rotr', () => rotate(1)), iconBtn('Flip left to right', 'fliph', () => flip('flipH')), iconBtn('Flip top to bottom', 'flipv', () => flip('flipV')))),
-        slider('c-a', 'Straighten', -45, 45, E.angle, live(v => { E.angle = v; }), () => commit(), v => v + '°'), h('p.hint', null, 'Straightening zooms in slightly, so no empty corners appear.'),
+        slider('c-a', 'Straighten', -45, 45, E.angle, live(v => { E.angle = v; }), () => commit(), v => v + '°'), slider('c-kv', 'Perspective, up and down', -60, 60, E.keyV || 0, live(v => { E.keyV = v; }), () => commit()), slider('c-kh', 'Perspective, left and right', -60, 60, E.keyH || 0, live(v => { E.keyH = v; }), () => commit()), h('p.hint', null, 'These zoom in slightly, so no empty corners appear.'),
       ];
     },
-    adjust: () => [adj('exposure', 'Exposure'), adj('brightness', 'Brightness'), adj('contrast', 'Contrast'), adj('saturation', 'Saturation'), adj('warmth', 'Warmth'), adj('sharpen', 'Sharpen', 0), adj('blur', 'Blur', 0), adj('gray', 'Grayscale', 0), adj('sepia', 'Sepia', 0),
+    adjust: () => [adj('exposure', 'Exposure'), adj('brightness', 'Brightness'), adj('contrast', 'Contrast'), adj('saturation', 'Saturation'), adj('warmth', 'Temperature'), adj('tint', 'Tint'), adj('sharpen', 'Sharpen', 0), adj('blur', 'Blur', 0), adj('vignette', 'Vignette', 0), adj('gray', 'Grayscale', 0), adj('sepia', 'Sepia', 0),
       btn('Reset adjustments', null, now(() => { E.adj = { ...NO_ADJUST }; }), '', { id: 'a-no', disabled: Object.values(E.adj).every(v => !v) })],
     filter() {
       const small = scaleTo(proxy, ...(k => [proxy.width * k, proxy.height * k])(Math.min(1, 150 / Math.max(proxy.width, proxy.height))));
@@ -220,7 +220,7 @@ views.edit = root => {
   }
   const keys = e => {
     if (document.querySelector('dialog[open]') || !(e.ctrlKey || e.metaKey) || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range') return;
-    const k = e.key.toLowerCase(); if (k === 'z') { e.preventDefault(); step(e.shiftKey ? 1 : -1); } if (k === 'y') { e.preventDefault(); step(1); }
+    const k = e.key.toLowerCase(); if (k === 's') { e.preventDefault(); toast('Edits save on their own while the app is open. Use Download, or keep a layered version in the Design Studio.'); } if (k === 'z') { e.preventDefault(); step(e.shiftKey ? 1 : -1); } if (k === 'y') { e.preventDefault(); step(1); }
   };
   addEventListener('keydown', keys);
   const offs = [on('current', open), on('library', open), on('item', x => { if (!it) open(); })];

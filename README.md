@@ -1,99 +1,120 @@
-# PNG Studio Pro
+# PNG Studio Ultra
 
-An image toolkit that runs entirely in your browser: convert, edit, compress, resize, remove plain backgrounds, read colours, clean metadata and more. No server, no account, no build step.
+**Everything You Need to Create, Edit, Enhance, Render and Export.**
 
-## Start
+An image and 3D studio that runs in your browser: convert, edit, design, cut out and enlarge with AI, build 3D scenes, and process images in batches. There is no server, account or build step, and images stay on your device.
 
-1. Keep all the files together. `index.html` needs the `css`, `js` and `vendor` folders beside it.
-2. Open `index.html` in an up-to-date browser.
-3. Drop in images, paste them, or choose files or a folder.
+## Install and start
 
-To put it online, upload the whole folder to any static host, such as GitHub Pages. It works from a sub-folder too.
+1. Unzip the folder and keep everything together. `index.html` needs `css`, `js` and `vendor` beside it.
+2. Double-click `index.html`. It opens in your browser and works offline.
+3. Add images, or go to **Projects**, choose **Import** and open a file from `examples`.
 
-## Tools
+**To put it online,** upload the whole folder to a static host such as GitHub Pages. It works from a sub-folder too. The folder is about 130 MB, mostly AI models, and each model loads only when someone uses it. GitHub's website accepts files up to 25 MB each, and every file here is smaller than that.
+
+**What it needs:** an up-to-date desktop browser, WebGL 2 for 3D, and about 1 GB of free memory for the largest AI model.
+
+## Features
+
+### Image Studio
 
 | Tool | What it does |
 | --- | --- |
-| Dashboard | Drop area, presets, recent images and suggestions |
-| Converter | Batch conversion with pause, resume, cancel, retry, renaming and presets |
-| Editor | Crop, rotate, flip, straighten, adjust, filters, text, watermark, frame and resize, with undo and redo |
-| Compressor | Quality slider, maximum file size, savings and a before and after view |
-| Resizer | Longest side, exact size, percentage and common platform sizes, for many images at once |
-| Background | Remove a plain background, erase and restore by brush, new colour, trim and centre |
-| Colours | Pixel picker with HEX, RGB and HSL, and a palette of 3 to 12 colours |
-| Metadata | True format, dimensions, print size, EXIF and location, and lossless cleaning |
-| Utilities | Merge, split, favicon set, duplicate finder and image comparison |
-| Workspace | Grid and list views, search, sort, filter, select, reorder, bulk export and large preview |
-| Settings | Theme, accent colour, export defaults, naming, presets, shortcuts and privacy |
+| Converter | Batch conversion with pause, resume, cancel, retry, renaming, print resolution and presets |
+| Photo editor | Crop, rotate, straighten, perspective, adjust, filters, tint, vignette, text, watermark, frame, size |
+| Compressor, Resizer | Quality or maximum file size, exact sizes, percentages and common platform sizes |
+| Background | Remove a plain backdrop without AI, then erase or restore by brush |
+| Colour picker, Metadata | Pixel picker and palettes, EXIF viewer and cleaning |
+| Utilities | Merge, split, favicons, duplicates, compare, screenshots, print size, transparency check |
 
-Every image you add goes into one workspace, so you can move between tools without adding it again. Edits are kept as instructions. The original file is never changed, and other tools use the edited version.
+### Creative Studio
+
+| Tool | What it does |
+| --- | --- |
+| Design | Layers with groups, lock, hide, opacity, blend modes, gradients, alignment, guides, grid, snapping, undo and redo |
+| Templates | Nine editable layouts, such as catalogue tile, feature graphic, comparison and sale badge, plus your own |
+| Ecommerce | Puts many products into one layout, with size, shadow, reflection and labels |
+| Colour lab | Colour harmonies, brand palettes and a gradient editor |
+
+### AI Lab
+
+| Tool | Model | Notes |
+| --- | --- | --- |
+| Background removal | U²-Netp (2.3 MB) or Silueta (44 MB) | Edge detail, soft shadow, and new background options |
+| Object selection | MobileSAM (25 MB) | Click to add or take away parts |
+| Upscaling | Real-ESRGAN x4v3 (4.9 MB) | 2 or 4 times, with noise control |
+| Enhance | Real-ESRGAN x4v3 | Cleans noise and compression marks at the same size |
+
+These are real neural networks running on your own processor. Tools without a model are not called AI.
+
+### 3D Lab
+
+- **Shapes:** 15, including 3D text, bottle, gear, terrain and a custom profile, with twist, taper, bend and roughen. You can also import GLB models.
+- **Materials:** 16 presets, including glass, metals, wood, marble and neon, with every value editable.
+- **Water and particles:** 5 water types and 10 particle types.
+- **Light and look:** 6 lighting set-ups, shadows, reflections, bloom, depth of field, colour grading and vignette.
+- **Copies:** thousands of copies of one object, drawn in a single pass.
+- **Animation:** a timeline with keyframes for objects, lights and the camera.
+- **Product mockups:** your picture on a card, box, bottle or jar, on a choice of stands.
+- **Export:** PNG, JPG and WebP up to 4K, transparent if you like, plus GLB, GLTF, PNG frames and WebM video.
+
+### Batch Lab and Projects
+
+- **Workflows:** 12 kinds of step, including AI cut-out and enlarge. Reorder them, save them, and run them on many images or a folder.
+- **Batch workspace:** search, sort, filter, reorder and bulk export.
+- **Projects:** designs and 3D scenes save themselves in this browser, with version history. Export a project as a `.psu.json` file to back it up or move it. It opens again with every layer and object editable.
+- **Library:** saved palettes, gradients, materials, templates and workflows.
 
 ## Formats
 
-| Format | Open | Save | Notes |
-| --- | --- | --- | --- |
-| PNG | Yes | Yes | Lossless. The Compressor can reduce colours, which is lossy. |
-| JPG | Yes | Yes | Lossy, no transparency |
-| WebP | Yes | Yes | Saved as lossy, keeps transparency |
-| AVIF | Yes | Yes | Lossy, keeps transparency, slowest to make |
-| TIFF | Yes | Yes | Lossless and uncompressed, tagged 300 dpi. First page only when opening. |
-| GIF | Yes | Yes | Still image, 256 colours, no soft transparency |
-| BMP | Yes | Yes | Lossless, no transparency |
-| HEIC, HEIF | Yes | No | Browsers have no HEIC writer |
-| SVG | Yes | No | Drawn as pixels at the size set in Settings |
-
-If a file is already in the format you ask for and nothing else changes, the original is passed through untouched.
+| Format | Open | Save |
+| --- | --- | --- |
+| PNG, JPG, WebP, AVIF, TIFF, GIF, BMP | Yes | Yes |
+| HEIC, HEIF, SVG | Yes | No |
+| GLB models | Yes | Yes, and GLTF |
 
 ## Privacy
 
-- Images are processed on your device. The app has no upload step, analytics or AI service.
-- Nothing loads from other companies. The codecs and the font are in `vendor`.
-- Settings and presets are saved in this browser. Images are not saved, so reloading the page clears them.
-- Converted and edited files leave out camera data such as location. A file passed through untouched keeps its data. Use Metadata to clean it.
-
-If you put the app online, your web host can see ordinary page visits, but never the images.
-
-## Limits
-
-- **No AI background removal.** The Background tool finds plain colours from the edges inward and lets you fix the result by brush. It suits product shots on a plain backdrop, not hair or busy scenes. AI removal would need a large model download or an outside service.
-- **Pale subjects on pale backgrounds** may be partly removed. Lower the tolerance, or use Restore.
-- **Animation is not kept.** Animated GIF, WebP, AVIF and PNG files give a still first frame, and the app says so.
-- **Colour is sRGB.** Wide-gamut colours can shift slightly, and there is no CMYK for print.
-- **Very large images** are refused: over 268 megapixels on computers, 64 on touch devices, 32,767 px on a side or 500 MB. Memory can run out sooner on some devices.
-- **A maximum file size is a target.** If it cannot be reached, you get the smallest version made and a note.
-- **SVGs** lose scripts, embedded HTML and outside links. SVGs that define their own entities are refused.
-- **Metadata cleaning** without re-encoding works for JPG, PNG and WebP. Convert other formats instead.
-- **Platform sizes and presets are starting points.** They are not official requirements, so check the current rules.
-- **Inside Claude,** AVIF and BMP files are saved in a ZIP, because Claude cannot save those types directly.
+- Images are processed on your device. There is no upload step, analytics or cloud AI.
+- Nothing loads from other companies. Every library, model and font is in `vendor`.
+- Projects and settings are stored in this browser. Clearing browser data removes them, so export the ones that matter.
+- If you put the app online, your web host can see ordinary page visits, but not your images.
 
 ## Shortcuts
 
-`1` to `9` and `0` switch tools, `,` opens Settings, `A` adds images, `T` changes theme, `?` lists them all. Single-key shortcuts can be turned off in Settings.
+| Keys | Action |
+| --- | --- |
+| Ctrl Z, Ctrl Shift Z | Undo, redo |
+| Ctrl S, Ctrl O | Save a version, open files |
+| Ctrl D, Delete | Duplicate, remove |
+| Ctrl G | Group or ungroup |
+| Space | Play or pause in 3D |
+| W, E, R, F | Move, rotate, scale, frame in 3D |
 
-## Browser support
+Press `?` for the full, searchable list. On a Mac, use Command in place of Ctrl.
 
-Tested in Chromium only. See `TESTING.md`. Safari and Firefox should work, but have not been tested. Safari cannot write WebP by itself, so the app has its own WebP encoder for that case.
+## Dependencies
 
-## Project layout
+All are bundled, so there is nothing to install.
 
-```
-index.html           Page shell and icons
-css/app.css          Design tokens and styles
-js/core.js           Helpers, settings, saving, ZIP, image library
-js/codecs.js         Format detection, SVG cleaning, decoding, resizing, encoding
-js/metadata.js       Reading and removing EXIF, XMP, IPTC and text
-js/edits.js          Draws non-destructive edits
-js/components.js     Shared controls, dialogs, comparison, suggestions
-js/queue.js          Converter, Compressor and Resizer
-js/editor.js         Editor
-js/tools.js          Background, Colours and Metadata
-js/utilities.js      Merge, Split, Favicons, Duplicates, Compare
-js/app.js            Dashboard, Workspace, Settings, navigation, keyboard
-vendor/              Codecs, font and their licences
-```
+| Library | Used for | Licence |
+| --- | --- | --- |
+| three.js 0.170.0 | 3D | MIT |
+| onnxruntime-web 1.31.1 | Running AI models | MIT |
+| U²-Netp, MobileSAM | AI models | Apache-2.0 |
+| Silueta, from rembg | AI model | MIT |
+| Real-ESRGAN general x4v3 | AI model | BSD-3-Clause |
+| heic-to 1.6.7, with libheif | Opening HEIC | LGPL-3.0 |
+| @jsquash/avif 2.1.1, @jsquash/webp 1.5.0 | AVIF and WebP | Apache-2.0 |
+| utif2, pako, upng-js, gifenc | TIFF, PNG and GIF | MIT, with Zlib for part of pako |
+| Geist, Helvetiker | Fonts | OFL-1.1, MgOpen |
 
-Codecs load only when a format needs them. Most run in background workers, so the page stays responsive.
+Full texts are in `vendor/LICENSES.txt`. The LGPL has conditions if you distribute the app, so check them before you sell or bundle it. No licence has been chosen for PNG Studio Ultra itself.
 
-## Licences
+## More
 
-`vendor/LICENSES.txt` lists the third-party code. HEIC support uses heic-to and libheif under the LGPL, which has conditions if you distribute the app. No licence has been chosen for PNG Studio Pro itself.
+- `docs/LIMITATIONS.md`: what it cannot do, and what is not built yet
+- `docs/TESTING.md`: what was tested, and browser compatibility
+- `docs/ARCHITECTURE.md`: how the code is organised
+- `examples/`: four projects to open
+- `tests/smoke.py`: a quick automated check

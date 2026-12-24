@@ -9,7 +9,7 @@ views.utilities = root => {
   const go = k => { um.tab = k; draw(); };
   const need = (n, title, text) => { if (readyItems().length >= n) return false; fill(body, dropZone(title, text, () => {})); return true; };
   function draw() {
-    token++; fill(tabs, UTILS.map(([k, t]) => h('button', { type: 'button', role: 'tab', id: 'u-' + k, 'aria-selected': String(um.tab === k), onclick: () => go(k) }, t))); tools[um.tab](token);
+    token++; fill(tabs, UTILS.map(([k, t]) => h('button', { type: 'button', role: 'tab', id: 'u-' + k, 'aria-selected': String(um.tab === k), onclick: () => go(k) }, t))); if (tools[um.tab]) tools[um.tab](token); else extraUtils[um.tab]({ body, need, my: token, live: t => t === token });
   }
   const chooser = (id, value, onchange) => select(id, readyItems().map(i => [String(i.id), short(itemName(i), 40)]), String(value), v => onchange(+v));
   const pickOne = () => field('Image', chooser('u-img', current().id, v => { setCurrent(byId(v)); }));
@@ -120,6 +120,6 @@ views.utilities = root => {
     },
   };
   const redraw = debounce(() => { if (root.isConnected) draw(); }, 80);
-  const offs = [on('library', redraw), on('current', () => { if (um.tab === 'split' || um.tab === 'icons') draw(); })]; draw();
+  const offs = [on('library', redraw), on('current', () => { if (['split', 'icons', 'clear'].includes(um.tab)) draw(); })]; draw();
   return () => { token++; offs.forEach(f => f()); };
 };

@@ -1,9 +1,9 @@
 'use strict';
 /* Non-destructive edits: a small description of the changes, and one function that draws them. */
 
-const NO_ADJUST = { exposure: 0, brightness: 0, contrast: 0, saturation: 0, warmth: 0, gray: 0, sepia: 0, sharpen: 0, blur: 0 };
+const NO_ADJUST = { exposure: 0, brightness: 0, contrast: 0, saturation: 0, warmth: 0, gray: 0, sepia: 0, sharpen: 0, blur: 0, tint: 0, vignette: 0 };
 const NO_EDITS = {
-  rot: 0, flipH: false, flipV: false, angle: 0, crop: null, size: null, adj: NO_ADJUST, filter: 'none', strength: 100,
+  rot: 0, flipH: false, flipV: false, angle: 0, keyV: 0, keyH: 0, crop: null, size: null, adj: NO_ADJUST, filter: 'none', strength: 100,
   texts: [], mark: { type: 'none', text: '© Your name', logo: '', pos: 'br', size: 20, opacity: 60, color: '#ffffff' },
   radius: 0, border: 0, borderColor: '#ffffff', shadow: 0, shadowBlur: 40, bg: '',
 };
@@ -35,6 +35,7 @@ function finalSize(w, h, e) { const [a, b] = pictureSize(w, h, e), f = frameOf(a
 // parts: 'all', or 'turned' for only rotation and flips (used while cropping)
 function renderEdits(src, e, maxSide = 0, parts = 'all') {
   const [ow, oh] = orientedSize(src.width, src.height, e), full = parts === 'all', crop = full && e.crop || { x: 0, y: 0, w: 1, h: 1 };
+  if (e.keyV || e.keyH) { const t = canvas(ow, oh, true); t.x.translate(ow / 2, oh / 2); t.x.scale(e.flipH ? -1 : 1, e.flipV ? -1 : 1); t.x.rotate(e.rot * Math.PI / 2); t.x.drawImage(src, -src.width / 2, -src.height / 2); const p = keystone(t, e.keyV, e.keyH); free(t); const r = renderEdits(p, { ...e, keyV: 0, keyH: 0, rot: 0, flipH: false, flipV: false }, maxSide, parts); if (r !== p) free(p); return r; }
   let [tw, th] = full ? pictureSize(src.width, src.height, e) : [ow, oh];
   if (maxSide && Math.max(tw, th) > maxSide) { const k = maxSide / Math.max(tw, th); tw = Math.max(1, Math.round(tw * k)); th = Math.max(1, Math.round(th * k)); }
   // reduce first when the result is much smaller, so detail stays clean
@@ -102,15 +103,23 @@ function frame(c, e) {
   return out;
 }
 
+/* Perspective correction: straightens lines that lean together, then scales so no empty corners show */
+function keystone(c, v, hz) {
+  const W = c.width, H = c.height, a = v / 100 * .9, b = hz / 100 * .9, s = c.x.getImageData(0, 0, W, H), o = c.x.createImageData(W, H), p = s.data, q = o.data, at = (x, y, k) => { const z = 1 + a * y + b * x; return [x * k / z, y * k / z]; };
+  let k = 2; for (const [x, y] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) { const z = 1 + a * y + b * x; k = Math.min(k, z); }
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) { const [u, w] = at((x + .5) / W - .5, (y + .5) / H - .5, k), X = clamp((u + .5) * W - .5, 0, W - 1.001), Y = clamp((w + .5) * H - .5, 0, H - 1.001), x0 = X | 0, y0 = Y | 0, f = X - x0, g = Y - y0, j = (y0 * W + x0) * 4, r = x0 < W - 1 ? 4 : 0, d = y0 < H - 1 ? W * 4 : 0; for (let n = 0; n < 4; n++) q[i + n] = (p[j + n] * (1 - f) + p[j + r + n] * f) * (1 - g) + (p[j + d + n] * (1 - f) + p[j + d + r + n] * f) * g; }
+  const r = canvas(W, H, true); r.x.putImageData(o, 0, 0); return r;
+}
+
 /* ---------- Pixels ---------- */
 function adjustPixels(c, a) {
-  const tone = a.exposure || a.brightness || a.contrast || a.warmth, mix = a.saturation || a.gray || a.sepia;
-  if (!tone && !mix && !a.blur && !a.sharpen) return;
+  const tone = a.exposure || a.brightness || a.contrast || a.warmth || a.tint, mix = a.saturation || a.gray || a.sepia;
+  if (!tone && !mix && !a.blur && !a.sharpen && !a.vignette) return;
   const { width: w, height: h } = c, im = c.x.getImageData(0, 0, w, h), d = im.data;
   if (tone || mix) {
     const ex = 2 ** (a.exposure / 50), br = a.brightness * 1.1, co = a.contrast >= 0 ? 1 + a.contrast / 60 : 1 + a.contrast / 125;
-    const lut = k => Uint8ClampedArray.from({ length: 256 }, (_, i) => ((i * ex * k + br) - 128) * co + 128), wm = a.warmth / 100 * .22;
-    const R = lut(1 + wm), G = lut(1 + wm * .1), B = lut(1 - wm);
+    const lut = k => Uint8ClampedArray.from({ length: 256 }, (_, i) => ((i * ex * k + br) - 128) * co + 128), wm = a.warmth / 100 * .22, tn = (a.tint || 0) / 100 * .16;
+    const R = lut(1 + wm), G = lut(1 + wm * .1 - tn), B = lut(1 - wm);
     // colour matrix: saturation, then grayscale, then sepia
     const mul = (p, q) => p.map((_, i) => q[i % 3] * p[i - i % 3] + q[3 + i % 3] * p[i - i % 3 + 1] + q[6 + i % 3] * p[i - i % 3 + 2]);
     const blend = (t, k) => [1, 0, 0, 0, 1, 0, 0, 0, 1].map((v, i) => v + (t[i] - v) * k), L = [.2126, .7152, .0722], GR = [...L, ...L, ...L];
@@ -127,6 +136,7 @@ function adjustPixels(c, a) {
     for (let i = 0; i < d.length; i++) if (i % 4 < 3) d[i] = d[i] + (d[i] - soft[i]) * k;
   }
   if (a.blur > 0) d.set(blurPixels(d, w, h, Math.max(1, Math.round(long * .012 * a.blur / 100))));
+  if (a.vignette) { const k = a.vignette / 100; for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { const u = x / w - .5, v = y / h - .5, r = clamp((Math.sqrt(u * u + v * v) * 1.414 - .35) / .65, 0, 1), m = 1 - k * r * r * (3 - 2 * r) * .9; d[i] *= m; d[i + 1] *= m; d[i + 2] *= m; } }
   c.x.putImageData(im, 0, 0);
 }
 // Three box blurs, close to a Gaussian. Works on see-through images without dark edges.
