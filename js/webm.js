@@ -38,7 +38,7 @@ const webmVideo = {
     const el = (id, ...kids) => { const body = kids.flat().map(k => typeof k === 'string' ? te.encode(k) : k); return [new Uint8Array([...hex(id), ...len(size(body))]), ...body]; };
     const n = (id, v) => el(id, [new Uint8Array(uint(v))]), s = (id, v) => el(id, [te.encode(v)]);
     const head = el('1a45dfa3', n('4286', 1), n('42f7', 1), n('42f2', 4), n('42f3', 8), s('4282', 'webm'), n('4287', 2), n('4285', 2));
-    const info = el('1549a966', n('2ad7b1', 1000000), s('4d80', 'PNG Studio Ultra'), s('5741', 'PNG Studio Ultra'), el('4489', [f64(count * 1000 / fps)]));
+    const info = el('1549a966', n('2ad7b1', 1000000), s('4d80', 'PixelVolt'), s('5741', 'PixelVolt'), el('4489', [f64(count * 1000 / fps)]));
     const track = el('1654ae6b', el('ae', n('d7', 1), n('73c5', 1), n('83', 1), n('9c', 0), s('86', codec), n('23e383', Math.round(1e9 / fps)), el('e0', n('b0', w), n('ba', hgt))));
     const groups = []; for (const f of frames) { if (f.key || !groups.length) groups.push([]); groups[groups.length - 1].push(f); }
     const clusters = groups.map(g => el('1f43b675', n('e7', g[0].t), ...g.map(f => { const d = f.t - g[0].t; return el('a3', [new Uint8Array([0x81, d >> 8 & 255, d & 255, f.key ? 0x80 : 0]), f.b]); })));

@@ -1,6 +1,6 @@
 # Testing report
 
-24 December 2026. Checks were run by script in headless Chromium against the real app, and saved files were opened and measured outside it. **Passed** means it ran and the result was checked. **To do** means it has not been tested.
+25 December 2026. Checks were run by script in headless Chromium against the finished PixelVolt files, including a full repeat of the checks made for PNG Studio Ultra, and saved files were opened and measured outside it. **Passed** means it ran and the result was checked. **To do** means it has not been tested.
 
 To repeat the short version, run `tests/smoke.py`. It covers the main paths, not everything below.
 
@@ -15,6 +15,25 @@ To repeat the short version, run `tests/smoke.py`. It covers the main paths, not
 | Phones | To do on real devices | Layout was checked at phone widths in Chromium |
 
 WebM video needs WebCodecs. If the browser lacks it, the video button is hidden and PNG frames still work.
+
+## Home page and app shell
+
+| Check | Status |
+| --- | --- |
+| Every link on the home page leads somewhere, and all menu links scroll to the right place | Passed |
+| Launch, back, forward, refresh and direct links for every workspace address | Passed |
+| Older addresses such as `#edit` | Passed |
+| All eight live tools, including both AI models | Passed |
+| Example projects open from the home page | Passed |
+| Search: “compress image”, “remove background”, “create 3D text”, “open projects” | Passed |
+| Light and dark themes | Passed |
+| Home page at 320, 390, 768, 1024, 1440 and 1920 px, with no sideways overflow | Passed |
+| Reduced motion, and a browser without WebGL | Passed |
+| Projects, presets and settings from PNG Studio Ultra carry over, and its project files open | Passed |
+| Automatic accessibility scan (axe, WCAG 2 A and AA) of the home page and eight app screens, in both themes | Passed after one contrast fix. The scan cannot judge text over the live crystal. |
+| Memory after 12 visits to 3D: page elements and listeners stay level | Passed |
+| Home page weight before pictures: 363 KB, or about 160 KB compressed | Measured |
+| Animation speed on real laptops and phones | To do |
 
 ## Image Studio
 
@@ -60,6 +79,7 @@ WebM video needs WebCodecs. If the browser lacks it, the video button is hidden 
 | Add, size, move, duplicate, group, undo, drag handles, click to select | Passed |
 | Materials, lighting set-ups, instancing | Passed |
 | Shadows, bloom, depth of field, grading, vignette change the picture as expected | Passed |
+| Glow around very bright highlights is round. It was square in PNG Studio Ultra. | Passed, checked by eye |
 | Water and particles move, and repeat exactly for the same moment | Passed |
 | Keyframes and playback | Passed |
 | 1080p and 4K PNG, and transparent render | Passed |
@@ -77,7 +97,7 @@ WebM video needs WebCodecs. If the browser lacks it, the video button is hidden 
 | Reorder steps, run on several images, AI step, saved workflow | Passed |
 | Run on a folder | To do |
 | No requests to outside addresses | Passed |
-| Every screen at 320, 390 and 740 px in light, and 1024 px in dark | Passed, no page errors or cut-off controls |
+| Every app screen at 320, 390, 740 and 1024 px | Passed, no page errors or cut-off controls |
 | Inside Claude's viewer: images, AI cut-out, project import | Passed |
-| Inside Claude's viewer: 3D | To do, 3D was switched off in the test viewer |
+| Inside Claude's viewer: 3D and the live crystal | To do, 3D was switched off in the test viewer |
 | Screen readers | To do |

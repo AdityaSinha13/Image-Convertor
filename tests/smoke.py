@@ -1,4 +1,4 @@
-"""Smoke test for PNG Studio Ultra. It opens the real app and checks real output files.
+"""Smoke test for PixelVolt. It opens the real app and checks real output files.
 
     pip install playwright pillow
     playwright install chromium
@@ -32,6 +32,14 @@ with sync_playwright() as p:
     page.on('request', lambda r: outside.append(r.url) if r.url.startswith(('http:', 'https:', 'ws')) else None)
     page.goto(ROOT.joinpath('index.html').as_uri())
     J = page.evaluate
+    page.wait_for_timeout(1500)
+    check('home page shows first', page.locator('.hero h1').is_visible())
+    dead = J("[...document.querySelectorAll('#home a[href^=\"#\"]')].map(a => a.getAttribute('href')).filter(h => h.startsWith('#/app') ? !idOf(h) : !document.getElementById(h.slice(1)))")
+    check('home page links', not dead, dead)
+    page.click('.hero .volt'); page.wait_for_selector('.dash', timeout=30000); page.wait_for_timeout(700)
+    check('Launch opens the app', J("location.hash") == '#/app')
+    page.keyboard.press('Control+k'); page.wait_for_selector('#find-q'); page.fill('#find-q', 'remove background'); page.wait_for_timeout(300)
+    check('search finds tools', 'Background' in page.inner_text('.hit')); page.keyboard.press('Escape'); page.wait_for_timeout(300)
 
     def download(action):
         with page.expect_download(timeout=120000) as d: action()
@@ -48,11 +56,11 @@ with sync_playwright() as p:
     check('four formats open', J("library.items.every(i => i.state !== 'bad')"))
 
     # Projects: every example imports and opens again as an editable project
-    for f in sorted((ROOT / 'examples').glob('*.psu.json')):
+    for f in sorted((ROOT / 'examples').glob('*.pixelvolt.json')):
         J("show('projects')"); page.wait_for_timeout(300)
         page.set_input_files('#pj-f', str(f)); page.wait_for_timeout(700)
         page.locator('.pthumb').first.click(); page.wait_for_timeout(1500)
-        layers = J("location.hash === '#design' ? DX.doc.layers.length : S3.doc.nodes.length")
+        layers = J("location.hash.includes('design') ? DX.doc.layers.length : S3.doc.nodes.length")
         check(f'example {f.name}', layers > 1, layers)
 
     # Design export

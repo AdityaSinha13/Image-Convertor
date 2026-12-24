@@ -1,5 +1,5 @@
 'use strict';
-/* 3D Lab: the workspace around the engine, with hierarchy, properties, timeline, export and product mockups. */
+/* 3D Studio: the workspace around the engine, with hierarchy, properties, timeline, export and product mockups. */
 
 const S3 = { doc: null, assets: new Map(), hist: [], at: -1, sel: null, tab: 'object', mode: 'model', off: {}, autoKey: false };
 const r2 = v => Math.round(v * 1000) / 1000;

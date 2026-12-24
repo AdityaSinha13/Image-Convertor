@@ -1,5 +1,5 @@
 'use strict';
-/* PNG Studio Ultra: shared helpers, settings, saving, ZIP and the image library. */
+/* PixelVolt: shared helpers, settings, saving, ZIP and the image library. */
 
 /* ---------- DOM ---------- */
 const $ = id => document.getElementById(id);
@@ -54,13 +54,16 @@ const change = (a, b) => { if (b / a >= 3) return `${b / a >= 10 ? Math.round(b 
 const cleanName = n => n.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').replace(/^\.+/, '').trim().slice(0, 180) || 'image';
 
 /* ---------- Messages ---------- */
+const notes = [];   // the last messages, for the notifications list
+const TROUBLE = /could not|cannot|can’t|failed|blocked|not a |not an |no longer|not available|too (large|many|small|heavy)|went wrong|damaged|run out|did not|needs /i;
 function toast(text, action, run) {
-  const t = h('div.toast', null, text);
+  const bad = TROUBLE.test(text), t = h('div.toast' + (bad ? '.bad' : ''), null, icon(bad ? 'warn' : 'ok'), h('span', null, text));
+  notes.unshift({ text, bad, at: Date.now() }); notes.length = Math.min(notes.length, 40); emit('note');
   if (action) t.append(h('button', { type: 'button', onclick() { t.remove(); run(); } }, action));
   const box = document.querySelector('dialog[open] .toasts') || $('toasts');
   box.append(t);
   while (box.children.length > 3) box.firstChild.remove();
-  setTimeout(() => t.remove(), action ? 8000 : 5000);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 220); }, action ? 8000 : 5000);
 }
 const say = t => { $('live').textContent = t; };
 const explain = e => e instanceof Known ? e.message : 'Something went wrong with this image. Try again, or try a smaller copy.';
@@ -75,24 +78,25 @@ const PRESETS = [
   { id: 'logo', name: 'Transparent Logo', format: 'png', quality: 100, mode: 'max', w: 2000, h: 0, fit: 'inside', bg: '', enlarge: false, maxKB: 0, note: 'Keeps the see-through background.' },
 ];
 const DEFAULTS = {
-  theme: 'system', accent: 'indigo', format: 'png', quality: 82, svgSide: 2000, naming: '{name}', auto: true, view: 'grid',
+  theme: 'dark', accent: 'volt', format: 'png', quality: 82, svgSide: 2000, naming: '{name}', auto: true, view: 'grid',
   autoSave: false, rail: false, saveAs: 'zip', keys: true, bg: '#ffffff', presets: PRESETS,
 };
 const settings = structuredClone(DEFAULTS);
 try {
-  const s = JSON.parse(localStorage.getItem('png-studio-pro') || '{}');
+  const old = localStorage.getItem('pixelvolt') ? null : localStorage.getItem('png-studio-pro');   // settings from before the rename are carried over
+  const s = JSON.parse(localStorage.getItem('pixelvolt') || old || '{}'); if (old && s.accent === 'indigo') s.accent = 'volt'; if (old && s.theme === 'system') s.theme = 'dark';
   for (const k in DEFAULTS) if (typeof s[k] === typeof DEFAULTS[k] && Array.isArray(s[k]) === Array.isArray(DEFAULTS[k])) settings[k] = s[k];
   settings.presets = settings.presets.filter(p => p && p.id && p.name && p.format);
 } catch { /* storage is off: defaults are used */ }
 function setting(key, value) {
   settings[key] = value;
-  try { localStorage.setItem('png-studio-pro', JSON.stringify(settings)); } catch { /* not saved, still works now */ }
+  try { localStorage.setItem('pixelvolt', JSON.stringify(settings)); } catch { /* not saved, still works now */ }
   applyLook(); emit('settings', key);
 }
-const ACCENTS = { indigo: ['#4b40e0', '#665bf2'], violet: ['#7434db', '#8149ee'], blue: ['#1d5fd6', '#2c6be0'], teal: ['#0b7268', '#0e7a6f'], rose: ['#c02561', '#cb326c'], graphite: ['#3b3b46', '#62626f'] };
+const ACCENTS = { volt: ['#6d2bf2', '#8450ff'], indigo: ['#4b40e0', '#665bf2'], violet: ['#7434db', '#8149ee'], blue: ['#1d5fd6', '#2c6be0'], teal: ['#0b7268', '#0e7a6f'], rose: ['#c02561', '#cb326c'], graphite: ['#3b3b46', '#62626f'] };
 const isDark = () => settings.theme === 'system' ? (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark' : settings.theme === 'dark';
 function applyLook() {
-  const r = document.documentElement, a = ACCENTS[settings.accent] || ACCENTS.indigo;
+  const r = document.documentElement, a = ACCENTS[settings.accent] || ACCENTS.volt;
   if (settings.theme === 'system') delete r.dataset.mode; else r.dataset.mode = settings.theme;
   r.style.setProperty('--al', a[0]); r.style.setProperty('--ad', a[1]);
 }

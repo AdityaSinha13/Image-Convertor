@@ -1,5 +1,14 @@
 # Known limitations
 
+## Home page
+
+- Browsers without WebGL see a still picture of the crystal instead.
+- With reduced motion on, the page stays still: no scroll effects, sideways section or fly-in.
+- The crystal lowers its own quality on slow devices. It has not been measured on real graphics cards or phones.
+- The share picture needs your full web address before most sites will show it. See the README.
+- Addresses contain a `#`, because GitHub Pages cannot serve plain `/app/3d` addresses reliably.
+- Most sample pictures come from a generated asset pack. They started at 200 to 300 px wide and were enlarged with PixelVolt, so small lettering in them is not accurate.
+
 ## Not built
 
 | Asked for in the brief | Status |
@@ -28,6 +37,6 @@
 - Colour is sRGB. Wide-gamut colours can shift, and there is no CMYK.
 - Images over 268 megapixels (64 on touch devices), 32,767 px on a side or 500 MB are refused.
 - Projects live in one browser on one device. There is no sync, and the browser sets the storage limit.
-- A design exports as a flat picture or a `.psu.json` project, not as a Photoshop file.
+- A design exports as a flat picture or a `.pixelvolt.json` project, not as a Photoshop file.
 - Marketplace templates are starting points. They do not guarantee that Amazon, Flipkart or any other site will accept an image, so check the current rules.
 - Inside Claude, file types it cannot save directly, such as AVIF, BMP and GLB, are saved in a ZIP.

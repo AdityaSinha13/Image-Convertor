@@ -37,7 +37,7 @@ const HANDLERS = {
         const rgba = LIB.toRGBA8(p);
         return { w: p.width, h: p.height, pages: pages.length, orient: p.t274 && p.t274[0], buf: rgba.buffer.byteLength === rgba.length ? rgba.buffer : rgba.slice().buffer };
       },
-      encode: ({ buf, w, h, alpha }) => ({ buf: LIB.encodeImage(buf, w, h, { t282: [[300, 1]], t283: [[300, 1]], t296: [2], t305: ['PNG Studio Ultra'], t338: [alpha ? 2 : 0] }) }),
+      encode: ({ buf, w, h, alpha }) => ({ buf: LIB.encodeImage(buf, w, h, { t282: [[300, 1]], t283: [[300, 1]], t296: [2], t305: ['PixelVolt'], t338: [alpha ? 2 : 0] }) }),
     };
   },
   png: LIB => ({ encode: ({ buf, w, h, colours }) => ({ buf: LIB.encode([buf], w, h, colours) }) }),
@@ -209,9 +209,9 @@ const rgba = c => c.x.getImageData(0, 0, c.width, c.height).data.buffer;
 async function decodeFile(file, kind, info = {}) {
   if (!file.size) throw new Known('This file is empty.');
   if (file.size > LIMITS.file) throw new Known(`This file is over ${size(LIMITS.file)}, which is more than the app opens.`);
-  if (kind === 'video') throw new Known('This is a video. PNG Studio Ultra works with still images.');
+  if (kind === 'video') throw new Known('This is a video. PixelVolt works with still images.');
   if (kind === 'PDF') throw new Known('This is a PDF, not an image.');
-  if (!kind) throw new Known('This is not an image format PNG Studio Ultra can read.');
+  if (!kind) throw new Known('This is not an image format PixelVolt can read.');
   const hs = await headerSize(file, kind);
   if (hs) { if (!hs[0] || !hs[1]) throw new Known(`This ${kind} could not be opened. It may be damaged or incomplete.`); guard(...hs); }
   try {

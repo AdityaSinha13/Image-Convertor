@@ -3,20 +3,21 @@
 
 const NAV_GROUPS = [
   ['', [['dashboard', 'Dashboard', 'home', '1']]],
-  ['Image Studio', [['convert', 'Converter', 'convert', '2', 'Change format, one or hundreds at a time'], ['edit', 'Photo editor', 'crop', '3', 'Crop, straighten, adjust, filter and frame'], ['compress', 'Compressor', 'compress', '', 'Make files smaller and compare the result'], ['resize', 'Resizer', 'size', '', 'Exact sizes, limits and platform sizes'], ['background', 'Background', 'wand', '', 'Erase a plain backdrop by colour or brush'], ['colour', 'Colour picker', 'drop', '', 'Read colours and palettes from an image'], ['metadata', 'Metadata', 'tag', '', 'See and remove camera and location details'], ['utilities', 'Utilities', 'tools', '0', 'Merge, split, favicons, duplicates, print size and more']]],
+  ['Image Studio', [['convert', 'Converter', 'convert', '2', 'Change format, one or hundreds at a time'], ['edit', 'Photo editor', 'crop', '3', 'Crop, straighten, adjust, filter and frame'], ['compress', 'Compressor', 'compress', '', 'Make files smaller and compare the result'], ['resize', 'Resizer', 'size', '', 'Exact sizes, limits and platform sizes'], ['background', 'Plain background', 'wand', '', 'Erase a plain backdrop by colour or brush'], ['colour', 'Colour picker', 'drop', '', 'Read colours and palettes from an image'], ['metadata', 'Metadata', 'tag', '', 'See and remove camera and location details'], ['utilities', 'Utilities', 'tools', '0', 'Merge, split, favicons, duplicates, print size and more']]],
   ['Creative Studio', [['design', 'Design', 'layers', '4', 'Layers, text, shapes, blending and guides'], ['templates', 'Templates', 'grid', '', 'Editable layouts for shops and social'], ['ecommerce', 'Ecommerce', 'shop', '', 'One layout, every product, in one run'], ['colourlab', 'Colour lab', 'swatch', '', 'Harmony, gradients, contrast and brand palettes']]],
-  ['AI Lab', [['ai-cut', 'Background removal', 'spark', '5', 'A neural network finds the subject'], ['ai-select', 'Object selection', 'eye', '', 'Click an object to cut it out'], ['ai-upscale', 'Upscaling', 'size', '', 'Enlarge 2 or 4 times with added detail'], ['ai-enhance', 'Enhance', 'light', '', 'Reduce noise and compression marks']]],
-  ['3D Lab', [['3d', '3D Studio', 'cube', '6', 'Shapes, materials, light, water, particles, animation'], ['mockups', 'Product mockups', 'box3', '', 'Put your product picture in a lit 3D scene']]],
-  ['Automation', [['workflows', 'Workflows', 'flow', '7', 'Chain steps and run them on many images'], ['workspace', 'Batch workspace', 'folder', '8', 'Sort, select and export everything you have open'], ['presets', 'Export presets', 'save', '', 'Sizes and formats you use again and again']]],
-  ['Assets', [['projects', 'Projects', 'clock', '9', 'Saved designs and 3D scenes'], ['library', 'Library', 'swatch', '', 'Your palettes, materials, templates and workflows']]],
+  ['AI Lab', [['ai-cut', 'Background removal', 'spark', '5', 'A neural network finds the subject'], ['ai-select', 'Object selection', 'click', '', 'Click an object to cut it out'], ['ai-upscale', 'Upscaling', 'upscale', '', 'Enlarge 2 or 4 times with added detail'], ['ai-enhance', 'Enhance', 'light', '', 'Reduce noise and compression marks']]],
+  ['3D Studio', [['3d', 'Scene editor', 'cube', '6', 'Shapes, materials, light, water, particles, animation'], ['mockups', 'Product mockups', 'box3', '', 'Put your product picture in a lit 3D scene']]],
+  ['Automation Lab', [['workflows', 'Workflows', 'flow', '7', 'Chain steps and run them on many images'], ['workspace', 'Batch workspace', 'batch', '8', 'Sort, select and export everything you have open'], ['presets', 'Export presets', 'save', '', 'Sizes and formats you use again and again']]],
+  ['Projects & Assets', [['projects', 'Projects', 'board', '9', 'Saved designs and 3D scenes'], ['library', 'Library', 'lib', '', 'Your palettes, materials, templates and workflows']]],
   ['', [['app-settings', 'Settings', 'set', ',']]],
 ];
 const NAV = NAV_GROUPS.flatMap(g => g[1]);
-const NAMES = { convert: 'Image Converter', edit: 'Photo Editor', compress: 'Image Compressor', resize: 'Image Resizer', background: 'Background Tools', colour: 'Colour Picker', metadata: 'Metadata Tools', design: 'Design Studio', ecommerce: 'Ecommerce Studio', colourlab: 'Colour Lab', 'ai-cut': 'AI Background Removal', 'ai-select': 'AI Object Selection', 'ai-upscale': 'AI Upscaling', 'ai-enhance': 'AI Enhance' };
+const GROUP_ICON = { 'Image Studio': 'image', 'Creative Studio': 'palette', 'AI Lab': 'spark', '3D Studio': 'cube', 'Automation Lab': 'flow', 'Projects & Assets': 'board' };
+const NAMES = { '3d': '3D Studio', convert: 'Image Converter', edit: 'Photo Editor', compress: 'Image Compressor', resize: 'Image Resizer', background: 'Background Tools', colour: 'Colour Picker', metadata: 'Metadata Tools', design: 'Design Studio', ecommerce: 'Ecommerce Studio', colourlab: 'Colour Lab', 'ai-cut': 'AI Background Removal', 'ai-select': 'AI Object Selection', 'ai-upscale': 'AI Upscaling', 'ai-enhance': 'AI Enhance' };
 
 /* ---------- Dashboard ---------- */
 views.dashboard = root => {
-  const top = h('div.dash'), proj = h('section.dwork', { hidden: true }), work = h('section.dwork'), tools = h('div.toolsets', null, NAV_GROUPS.filter(g => g[0]).map(([t, l]) => h('section', null, h('h2', null, t), h('ul.tools', null, l.map(([k, n, ic, , about]) => h('li', null, h('a', { href: '#' + k }, icon(ic), h('span', null, h('b', null, n), about))))))));
+  const top = h('div.dash'), proj = h('section.dwork', { hidden: true }), work = h('section.dwork'), tools = h('div.toolsets', null, NAV_GROUPS.filter(g => g[0]).map(([t, l]) => h('section', null, h('h2', null, icon(GROUP_ICON[t]), t), h('ul.tools', null, l.map(([k, n, ic, , about]) => h('li', null, h('a', { href: pathOf(k) }, icon(ic), h('span', null, h('b', null, n), about))))))));
   root.append(top, proj, work, tools);
   fill(top, h('div.card.dropcard', null, dropZone('Drop your images here', 'Drag, paste or browse. They open in your workspace, ready for any tool.')),
     h('div.card.quick', null, h('h2', null, 'Start something'), h('ul', null, [['design', 'layers', 'New design', 'Layers, text and pictures', () => newProject('design')], ['3d', 'cube', 'New 3D scene', 'Shapes, light, water, particles', () => newProject('scene')], ['m', 'box3', 'Product mockup', 'Your picture on a lit stage', () => show('mockups')], ['e', 'shop', 'Product batch', 'Same layout for every photo', () => show('ecommerce')], ['c', 'spark', 'Remove a background', 'With an on-device AI model', () => show('ai-cut')], ['w', 'flow', 'Build a workflow', 'Repeatable steps for many images', () => show('workflows')]].map(([k, ic, n, d, f]) => h('li', null, h('button', { type: 'button', id: 'go-' + k, onclick: f }, icon(ic), h('b', null, n), h('span', null, d)))))));
@@ -105,7 +106,7 @@ function preview(it, list = readyItems()) {
   const d = dialog('Preview', body, [], 'wide'); d.addEventListener('keydown', e => { if (/INPUT/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
   async function draw() {
     const t = ++my, i = list.indexOf(it); d.querySelector('h2').textContent = itemName(it); body.querySelector('.pvnav span').textContent = `${i + 1} of ${list.length}`; $('pv-a').disabled = !i; $('pv-b').disabled = i === list.length - 1;
-    const tools = [['edit', 'Edit', 'crop'], ['background', 'Background', 'wand'], ['colour', 'Colours', 'drop'], ['metadata', 'Metadata', 'tag']], tips = advise(it);
+    const tools = [['edit', 'Edit', 'crop'], ['background', 'Plain background', 'wand'], ['colour', 'Colours', 'drop'], ['metadata', 'Metadata', 'tag']], tips = advise(it);
     const nm = h('input', { type: 'text', id: 'pv-n', value: it.name, maxlength: 160, spellcheck: 'false', onchange() { it.name = cleanName(nm.value); nm.value = it.name; d.querySelector('h2').textContent = itemName(it); emit('item', it); for (const k in queues) emit('queue', k); } });
     fill(side, field('Name', nm), it.state === 'ready' ? [h('dl.facts', null, [['Format', it.kind], ['Dimensions', `${it.w} × ${it.h}`], ['File size', size(it.size)], ['Transparency', it.alpha ? 'Yes' : 'No'], ['Edits', it.edits ? 'Applied, original kept' : 'None']].map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))), it.note && h('p.note', null, it.note),
       h('div.row', null, tools.map(([k, n, ic]) => btn(n, ic, () => { setCurrent(it); d.close(); show(k); }))), h('div.row', null, btn('Convert', 'convert', () => sendTo('convert', [it], null, false)), btn('Compress', 'compress', () => sendTo('compress', [it])), btn('Resize', 'size', () => sendTo('resize', [it]))),
@@ -118,7 +119,7 @@ function preview(it, list = readyItems()) {
 }
 
 /* ---------- Settings ---------- */
-const KEYS = [['1 to 9, 0', 'Switch between the main tools'], [',', 'Settings'], ['A', 'Add images'], ['T', 'Light or dark'], ['?', 'Show shortcuts'], ['Ctrl V', 'Paste an image'], ['Ctrl O', 'Open files'], ['Ctrl S', 'Save the design or 3D scene, and keep a version'], ['Ctrl Z', 'Undo in any editor'], ['Ctrl Shift Z', 'Redo in any editor'], ['Ctrl D', 'Duplicate the selection in Design or 3D'], ['Ctrl G', 'Group or ungroup in Design or 3D'], ['Delete', 'Remove the selection'], ['Escape', 'Clear the selection'], ['Arrow keys', 'Nudge a layer. Hold Shift for 10 px'], ['Ctrl ] and Ctrl [', 'Move a layer forward or back'], ['Space', 'Play or pause in 3D'], ['W, E, R', 'Move, rotate or scale in 3D'], ['F', 'Frame the selected object in 3D'], ['/', 'Search the workspace'], ['Ctrl A', 'Select all in Design or the workspace'], ['Alt and arrows', 'Reorder a workspace image']];
+const KEYS = [['Ctrl K', 'Search everything'], ['1 to 9, 0', 'Switch between the main tools'], [',', 'Settings'], ['A', 'Add images'], ['T', 'Light or dark'], ['?', 'Show shortcuts'], ['Ctrl V', 'Paste an image'], ['Ctrl O', 'Open files'], ['Ctrl S', 'Save the design or 3D scene, and keep a version'], ['Ctrl Z', 'Undo in any editor'], ['Ctrl Shift Z', 'Redo in any editor'], ['Ctrl D', 'Duplicate the selection in Design or 3D'], ['Ctrl G', 'Group or ungroup in Design or 3D'], ['Delete', 'Remove the selection'], ['Escape', 'Clear the selection'], ['Arrow keys', 'Nudge a layer. Hold Shift for 10 px'], ['Ctrl ] and Ctrl [', 'Move a layer forward or back'], ['Space', 'Play or pause in 3D'], ['W, E, R', 'Move, rotate or scale in 3D'], ['F', 'Frame the selected object in 3D'], ['/', 'Search the workspace'], ['Ctrl A', 'Select all in Design or the workspace'], ['Alt and arrows', 'Reorder a workspace image']];
 const keyList = () => { const l = h('dl.keys'), q = h('input', { type: 'search', placeholder: 'Search shortcuts', 'aria-label': 'Search shortcuts', id: 'ks-' + ++uid, oninput: () => draw() }), draw = () => { const t = q.value.trim().toLowerCase(), r = KEYS.filter(([k, d]) => (k + ' ' + d).toLowerCase().includes(t)); fill(l, r.length ? r.map(([k, d]) => h('div', null, h('dt', null, k), h('dd', null, d))) : h('p.hint', null, 'No shortcut matches.')); }; draw(); return h('div.form', null, h('div.search', null, icon('search'), q), l, h('p.hint', null, 'On a Mac, use Command in place of Ctrl.')); };
 views.presets = root => { const S = settings, draw = () => fill(root, h('div.card.wcard.pad', null, h('p.hint', null, 'Starting points for the Converter that you can change. Platform rules change often, so check them before a big upload.'), h('ul.plist', null, S.presets.map(p => h('li', null, h('div', null, h('b', null, p.name), h('span', null, `${FORMATS[p.format]?.label || p.format}${FORMATS[p.format]?.lossy ? `, quality ${p.quality}` : ''}${p.mode === 'none' ? ', original size' : p.mode === 'max' ? `, up to ${p.w} px` : `, ${p.w || 'auto'} × ${p.h || 'auto'}`}${p.maxKB ? `, under ${size(p.maxKB * 1024)}` : ''}`)), iconBtn('Edit ' + p.name, 'pen', () => presetDialog(p, draw)), iconBtn('Delete ' + p.name, 'x', () => { const old = S.presets; setting('presets', old.filter(x => x !== p)); draw(); toast('Preset deleted', 'Undo', () => { setting('presets', old); if (root.isConnected) draw(); }); })))), h('div.row', null, btn('New preset', 'plus', () => presetDialog({ name: '', format: 'jpg', quality: 85, mode: 'max', w: 1920, h: 0, fit: 'inside', bg: '#ffffff', enlarge: false, maxKB: 0, note: '' }, draw)), btn('Restore defaults', null, () => confirmBox('Restore default presets?', 'Your own presets and changes will be replaced.', 'Restore', () => { setting('presets', structuredClone(PRESETS)); draw(); }))))); draw(); };
 views['app-settings'] = root => {
@@ -126,45 +127,56 @@ views['app-settings'] = root => {
     const S = settings, sec = (id, t, ...k) => h('section.card', { id }, h('h2', null, t), k);
     const nm = h('input', { type: 'text', id: 'g-n', value: S.naming, maxlength: 80, spellcheck: 'false', onchange: () => setting('naming', nm.value.trim() || '{name}') });
     fill(root, h('div.sets', null, h('div', null,
-      sec('', 'Appearance', h('div.field', null, h('span.lab', null, 'Theme'), segments('g-t', 'Theme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], S.theme, v => setting('theme', v))), h('div.field', null, h('span.lab', null, 'Accent colour'), h('div.accents', { role: 'radiogroup', 'aria-label': 'Accent colour' }, Object.entries(ACCENTS).map(([k, [a]]) => h('label', { style: '--c:' + a }, h('input', { type: 'radio', name: 'g-a', id: 'g-a-' + k, checked: S.accent === k, onchange: () => setting('accent', k) }), h('i'), k[0].toUpperCase() + k.slice(1)))))),
+      sec('', 'Appearance', h('div.field', null, h('span.lab', null, 'Theme'), segments('g-t', 'Theme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], S.theme, v => setting('theme', v))), h('div.field', null, h('span.lab', null, 'Accent colour'), h('div.accents', { role: 'radiogroup', 'aria-label': 'Accent colour' }, Object.entries(ACCENTS).map(([k, [a]]) => h('label', { style: '--c:' + a }, h('input', { type: 'radio', name: 'g-a', id: 'g-a-' + k, checked: S.accent === k, onchange: () => setting('accent', k) }), h('i'), k === 'volt' ? 'PixelVolt' : k[0].toUpperCase() + k.slice(1)))))),
       sec('', 'Export defaults', field('Format', select('g-f', formatOptions(), S.format, v => setting('format', v))), slider('g-q', 'Quality for JPG, WebP and AVIF', 10, 100, S.quality, null, v => setting('quality', v)), field('SVG size', select('g-v', [['1000', '1000 px'], ['2000', '2000 px'], ['3000', '3000 px'], ['4000', '4000 px'], ['6000', '6000 px']], String(S.svgSide), v => setting('svgSide', +v)), 'Longest side when an SVG becomes pixels. Applies to SVGs you add from now on.'), field('File names', nm, 'Use {name}, {n}, {w}, {h}, {format} or {date}.'), colour('g-bg', 'Fill colour when transparency is lost', S.bg, () => {}, v => setting('bg', v))),
       sec('', 'Behaviour', toggle('g-au', 'Convert as soon as images are added', S.auto, v => setting('auto', v), 'Applies to the Converter'), field('Save several files as', select('g-z', [['zip', 'One ZIP file'], ['files', 'Separate files']], S.saveAs, v => setting('saveAs', v)), S.saveAs === 'files' ? 'Your browser may ask for permission to save many files.' : null), toggle('g-sv', 'Download when a queue finishes', S.autoSave, v => setting('autoSave', v)))),
     h('div', null,
       sec('', 'Keyboard', toggle('g-k', 'Single-key shortcuts', S.keys, v => setting('keys', v), 'Turn off if they clash with a screen reader or voice control'), keyList()),
       sec('privacy', 'Privacy', h('p', null, 'Everything happens on this device, including the AI models. The app has no upload step, no account and no analytics, and it never sends your images or their names anywhere.'), h('p', null, 'The converters, AI models, 3D engine and font all come with the app, so it loads nothing from other companies.'), h('p', null, 'Settings, projects and library items are saved in this browser. Images in the workspace are kept in memory only, and are gone when you close or reload the page.'), btn('Reset all settings', null, () => confirmBox('Reset all settings?', 'Theme, defaults and presets go back to how they were. Your open images stay.', 'Reset', () => { for (const k in DEFAULTS) setting(k, structuredClone(DEFAULTS[k])); draw(); }))),
-      h('p.hint.foot', null, 'Built with three.js, ONNX Runtime, U²-Net, MobileSAM, Real-ESRGAN, libheif (LGPL), libavif, libaom, libwebp, UTIF, UPNG, gifenc and pako. Fonts: Geist and Helvetiker.'))));
+      h('p.hint.foot', null, 'Built with three.js, ONNX Runtime, U²-Net, MobileSAM, Real-ESRGAN, libheif (LGPL), libavif, libaom, libwebp, UTIF, UPNG, gifenc and pako. Icons: Lucide. Motion: GSAP. Fonts: Archivo, Geist and Helvetiker.'))));
   };
   draw();
 };
 
 /* ---------- Navigation ---------- */
 let leave = null, here = '';
-const ALIAS = { mockups: ['3d', 'mock'] };
-function show(id) { if (location.hash.slice(1) !== id) { try { history.pushState(null, '', '#' + id); } catch { /* the address stays as it is */ } } route(id); }
+const ALIAS = { mockups: ['3d', 'mock'] }, unfolded = new Set(); let autoFold = '';
+function show(id) { const p = pathOf(id); if (inApp() && location.hash === p) return route(id); visit(p, { push: true }); }
 function route(id) {
   let mode = ''; const name = id; if (ALIAS[id]) [id, mode] = ALIAS[id]; if (!views[id]) id = 'dashboard'; if (mode) S3.mode = mode;
+  mark(name in ALIAS ? name : id);
   if (id === here) { if (mode) document.querySelector('.view')?.mode?.(mode); return; } here = id;
-  leave?.(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); const n = NAV.find(x => x[0] === id), v = h('div.view.v-' + id); $('main').replaceChildren(v); leave = views[id](v) || null;
+  leave?.(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); const v = h('div.view.v-' + id); $('main').replaceChildren(v); leave = views[id](v) || null;
   document.body.classList.toggle('wide', v.classList.contains('full')); rail();
-  $('title').textContent = NAMES[id] || n[1]; document.querySelectorAll('#nav a').forEach(a => a.getAttribute('href') === '#' + (NAV.some(x => x[0] === name) ? name : id) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('scroll').scrollTo(0, 0); closeMenu(); say($('title').textContent);
+  if (innerWidth <= 640 && ['3d', 'design'].includes(id) && !route.told) { route.told = true; toast('This works on a phone, but a larger screen and a mouse make it much easier.'); }
 }
+// Title, breadcrumb and the highlighted place in the menu
+function mark(id) {
+  const n = NAV.find(x => x[0] === id), g = NAV_GROUPS.find(x => x[1].includes(n))[0], t = id === 'mockups' ? 'Product Mockups' : NAMES[id] || n[1];
+  $('title').textContent = t; document.title = `${t} | PixelVolt`; $('crumb').textContent = g && g !== t ? g : ''; if (autoFold && autoFold !== g) unfolded.delete(autoFold); autoFold = ''; if (g && !unfolded.has(g)) { unfolded.add(g); autoFold = g; } foldNav();
+  document.querySelectorAll('#nav a').forEach(a => a.dataset.k === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+}
+// The app rests while the home page is showing: the open tool is closed, which frees its memory, and its work is kept
+function parkApp() { leave?.(); leave = null; here = ''; document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('main').replaceChildren(); document.body.classList.remove('wide', 'navopen', 'over'); }
 const rail = () => document.body.classList.toggle('rail', innerWidth > 640 && (innerWidth <= 1080 || (settings.rail || document.body.classList.contains('wide')) && !document.body.classList.contains('open')));
 addEventListener('resize', rail); $('fold').onclick = () => { const r = document.body.classList.contains('rail'); if (document.body.classList.contains('wide')) document.body.classList.toggle('open', r); else { document.body.classList.remove('open'); setting('rail', !r); } rail(); };
-const closeMenu = () => { document.body.classList.remove('menu'); $('burger').setAttribute('aria-expanded', 'false'); };
-fill($('nav'), NAV_GROUPS.map(([t, l]) => h('div', null, t && h('h2', null, t), l.map(([k, n, ic]) => h('a', { href: '#' + k, title: n }, icon(ic), h('span', null, n), k === 'workspace' && h('em', { id: 'n-count' }))))));
-$('nav').addEventListener('click', e => { const a = e.target.closest('a'); if (a && !e.ctrlKey && !e.metaKey) { e.preventDefault(); show(a.getAttribute('href').slice(1)); } });
-$('main').addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); show(a.getAttribute('href').slice(1)); } });
-addEventListener('popstate', () => route(location.hash.slice(1) || 'dashboard')); addEventListener('hashchange', () => route(location.hash.slice(1) || 'dashboard'));
-$('burger').onclick = () => { const o = document.body.classList.toggle('menu'); $('burger').setAttribute('aria-expanded', String(o)); if (o) document.querySelector('#nav a')?.focus(); };
+const closeMenu = () => { document.body.classList.remove('navopen'); $('burger').setAttribute('aria-expanded', 'false'); };
+const link = ([k, n, ic]) => h('a', { href: pathOf(k), title: n, data: { k } }, icon(ic), h('span', null, n), k === 'workspace' && h('em', { id: 'n-count' }));
+fill($('nav'), NAV_GROUPS.map(([t, l]) => t ? h('div.grp', { data: { g: t } }, h('button.ghead', { type: 'button', 'aria-expanded': 'false', onclick: () => { unfolded.has(t) ? unfolded.delete(t) : unfolded.add(t); if (autoFold === t) autoFold = ''; foldNav(); } }, icon(GROUP_ICON[t]), h('span', null, t), icon('chev')), h('div.gbody', null, h('div', null, l.map(link)))) : h('div.solo', null, l.map(link))));
+function foldNav() { for (const g of document.querySelectorAll('#nav .grp')) { const o = unfolded.has(g.dataset.g); g.classList.toggle('open', o); g.querySelector('.ghead').setAttribute('aria-expanded', String(o)); } }
+$('burger').onclick = () => { const o = document.body.classList.toggle('navopen'); $('burger').setAttribute('aria-expanded', String(o)); if (o) document.querySelector('#nav a')?.focus(); };
 $('shade').onclick = closeMenu;
 const count = () => { const n = library.items.length; $('n-count').textContent = n || ''; }; on('library', count);
-$('theme').onclick = () => setting('theme', isDark() ? 'light' : 'dark');
-const paintTheme = () => { const d = isDark(), t = `Switch to ${d ? 'light' : 'dark'} theme`; fill($('theme'), icon(d ? 'moon' : 'sun')); $('theme').dataset.tip = t; $('theme').setAttribute('aria-label', t); };
-on('settings', paintTheme); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paintTheme); new MutationObserver(paintTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); paintTheme();
+
+/* ---------- Notifications ---------- */
+let unseen = 0;
+on('note', () => { if (!$('bellbox').matches(':popover-open')) unseen++; $('bell').classList.toggle('new', unseen > 0); $('bell').setAttribute('aria-label', unseen ? `Notifications, ${unseen} new` : 'Notifications'); if ($('bellbox').matches(':popover-open')) drawNotes(); });
+const drawNotes = () => fill($('bellbox'), h('div.lhead', null, h('h2', null, 'Notifications'), h('span.grow'), notes.length > 0 && h('button.link', { type: 'button', onclick: () => { notes.length = 0; drawNotes(); } }, 'Clear')), notes.length ? h('ul', null, notes.map(n => h('li' + (n.bad ? '.bad' : ''), null, icon(n.bad ? 'warn' : 'ok'), h('span', null, n.text), h('small', null, ago(n.at))))) : h('p.empty', null, 'Nothing yet. Saves, exports and problems show up here.'));
+$('bellbox').addEventListener('beforetoggle', e => { if (e.newState === 'open') { unseen = 0; $('bell').classList.remove('new'); drawNotes(); } });
 
 /* ---------- Files from the picker, paste and drag ---------- */
-const receive = files => { const v = document.querySelector('.view'); if (!files.length) return; if (v?.takeFiles) v.takeFiles(files); else addFiles(files); };
+const receive = files => { if (!inApp()) { show('dashboard'); setTimeout(() => addFiles(files), 60); return; } const v = document.querySelector('.view'); if (!files.length) return; if (v?.takeFiles) v.takeFiles(files); else addFiles(files); };
 $('add').onclick = () => pickFiles(false);
 for (const id of ['file', 'folder']) $(id).onchange = e => { const f = [...e.target.files], go = pickTarget; e.target.value = ''; pickTarget = null; if (!f.length) return; if (go) { const l = addFiles(f, true); if (l.length) go(l); } else receive(f); };
 addEventListener('paste', e => { const f = [...e.clipboardData?.files || []]; if (f.length) { e.preventDefault(); receive(f); } });
@@ -180,11 +192,11 @@ addEventListener('drop', async e => {
 
 /* ---------- Keyboard ---------- */
 addEventListener('keydown', e => {
-  if (e.key === 'Escape' && document.body.classList.contains('menu')) { closeMenu(); $('burger').focus(); }
+  if (!inApp()) return;
+  if (e.key === 'Escape' && document.body.classList.contains('navopen')) { closeMenu(); $('burger').focus(); }
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !document.querySelector('dialog[open]')) { const k = e.key.toLowerCase(); if (k === 'o') { e.preventDefault(); pickFiles(false); } if (k === 's') e.preventDefault(); }
   if (!settings.keys || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && !/^(checkbox|radio|range)$/.test(e.target.type)) return;
   const n = NAV.find(x => x[3] && x[3] === e.key); if (n) return show(n[0]);
-  const k = e.key.toLowerCase(); if (k === 'a') pickFiles(false); else if (k === 't') $('theme').click(); else if (e.key === '?') dialog('Keyboard shortcuts', keyList(), [], 'narrow');
+  const k = e.key.toLowerCase(); if (k === 'a') pickFiles(false); else if (k === 't') setting('theme', isDark() ? 'light' : 'dark'); else if (e.key === '?') dialog('Keyboard shortcuts', keyList(), [], 'narrow');
 });
 addEventListener('unhandledrejection', e => { if (e.reason instanceof Stopped) e.preventDefault(); });
-route(location.hash.slice(1) || 'dashboard');
