@@ -1,102 +1,99 @@
-# PNG Studio
+# PNG Studio Pro
 
-**Every image. One PNG.**
+An image toolkit that runs entirely in your browser: convert, edit, compress, resize, remove plain backgrounds, read colours, clean metadata and more. No server, no account, no build step.
 
-PNG Studio converts images to PNG in your browser. It is a single HTML file with no server, no account and no build step.
+## Start
 
-## Quick start
+1. Keep all the files together. `index.html` needs the `css`, `js` and `vendor` folders beside it.
+2. Open `index.html` in an up-to-date browser.
+3. Drop in images, paste them, or choose files or a folder.
 
-1. Open `png-studio.html` in a modern browser.
-2. Drop in images, paste them, or click **Choose Images** or **Choose folder**.
-3. Conversion starts by itself. Download PNGs one by one, or use **Download All as ZIP**.
+To put it online, upload the whole folder to any static host, such as GitHub Pages. It works from a sub-folder too.
 
-To put it online, upload the file to any static host. Rename it to `index.html` if you want it to open at the root address.
+## Tools
 
-## Features
-
-- Batch conversion with a status for every file: waiting, converting, converted or failed
-- Drag and drop, file browsing, clipboard paste and folder selection (where the browser supports it)
-- Format detection from the file's contents, so a JPG renamed to `.png` is still converted
-- Duplicate name protection: `photo.png`, `photo (2).png`
-- Summary of original size, PNG size and the difference
-- Retry for failed files, and Undo after removing or clearing
-- Light and dark themes, following the system until you choose one
-- Keyboard-friendly controls and layouts for desktop, tablet and phone
-
-## Supported formats
-
-| Format | What happens |
+| Tool | What it does |
 | --- | --- |
-| JPG, JPEG, BMP | Converted at full size. Camera rotation is applied. |
-| PNG | Kept exactly as it is. |
-| WebP, AVIF | Transparency kept. First frame only if animated. |
-| HEIC, HEIF | Uses a downloaded decoder unless the browser can open them itself. |
-| TIFF | First page only. Uses a downloaded decoder. |
-| GIF | First frame only. Transparency kept. |
-| SVG | Drawn at 2000 px on the longest side. Change to 1000 or 4000 px in Settings. |
+| Dashboard | Drop area, presets, recent images and suggestions |
+| Converter | Batch conversion with pause, resume, cancel, retry, renaming and presets |
+| Editor | Crop, rotate, flip, straighten, adjust, filters, text, watermark, frame and resize, with undo and redo |
+| Compressor | Quality slider, maximum file size, savings and a before and after view |
+| Resizer | Longest side, exact size, percentage and common platform sizes, for many images at once |
+| Background | Remove a plain background, erase and restore by brush, new colour, trim and centre |
+| Colours | Pixel picker with HEX, RGB and HSL, and a palette of 3 to 12 colours |
+| Metadata | True format, dimensions, print size, EXIF and location, and lossless cleaning |
+| Utilities | Merge, split, favicon set, duplicate finder and image comparison |
+| Workspace | Grid and list views, search, sort, filter, select, reorder, bulk export and large preview |
+| Settings | Theme, accent colour, export defaults, naming, presets, shortcuts and privacy |
 
-When a GIF, WebP, AVIF or TIFF has more frames or pages, its row says what was left out.
+Every image you add goes into one workspace, so you can move between tools without adding it again. Edits are kept as instructions. The original file is never changed, and other tools use the edited version.
+
+## Formats
+
+| Format | Open | Save | Notes |
+| --- | --- | --- | --- |
+| PNG | Yes | Yes | Lossless. The Compressor can reduce colours, which is lossy. |
+| JPG | Yes | Yes | Lossy, no transparency |
+| WebP | Yes | Yes | Saved as lossy, keeps transparency |
+| AVIF | Yes | Yes | Lossy, keeps transparency, slowest to make |
+| TIFF | Yes | Yes | Lossless and uncompressed, tagged 300 dpi. First page only when opening. |
+| GIF | Yes | Yes | Still image, 256 colours, no soft transparency |
+| BMP | Yes | Yes | Lossless, no transparency |
+| HEIC, HEIF | Yes | No | Browsers have no HEIC writer |
+| SVG | Yes | No | Drawn as pixels at the size set in Settings |
+
+If a file is already in the format you ask for and nothing else changes, the original is passed through untouched.
 
 ## Privacy
 
-Images are converted on your device. The page has no upload step and never sends your images or their names anywhere.
+- Images are processed on your device. The app has no upload step, analytics or AI service.
+- Nothing loads from other companies. The codecs and the font are in `vendor`.
+- Settings and presets are saved in this browser. Images are not saved, so reloading the page clears them.
+- Converted and edited files leave out camera data such as location. A file passed through untouched keeps its data. Use Metadata to clean it.
 
-The page does load some things from outside services:
-
-| What | From | When |
-| --- | --- | --- |
-| Geist font | Google Fonts | When the page opens |
-| HEIC decoder (`heic-to` 1.6.7) | jsDelivr, with unpkg as backup | When a HEIC file needs it |
-| TIFF decoder (`utif2` 4.1.0, `pako` 1.0.11) | jsDelivr, with unpkg as backup | When the first TIFF is added |
-
-These services see a normal web request, including your IP address, but not your files.
-
-Converted PNGs leave out camera data such as location. Files that were already PNG keep whatever they had.
-
-Your theme and SVG size are saved in the browser's local storage. Images are not saved, so reloading the page clears the list.
+If you put the app online, your web host can see ordinary page visits, but never the images.
 
 ## Limits
 
-- PNG is lossless, so photos usually get larger. Converting does not improve quality.
-- PNG output is a still image. Animation is not converted.
-- Images over 32,767 px on a side, or about 268 megapixels in total, are refused. Phones may have lower limits.
-- One ZIP can hold up to about 4 GB.
-- HEIC and TIFF files need an internet connection the first time, to download the decoder. Without the font, the page uses a system font.
-- SVG scripts, embedded HTML and links to outside files are removed before drawing, so an SVG that depends on them may look different.
+- **No AI background removal.** The Background tool finds plain colours from the edges inward and lets you fix the result by brush. It suits product shots on a plain backdrop, not hair or busy scenes. AI removal would need a large model download or an outside service.
+- **Pale subjects on pale backgrounds** may be partly removed. Lower the tolerance, or use Restore.
+- **Animation is not kept.** Animated GIF, WebP, AVIF and PNG files give a still first frame, and the app says so.
+- **Colour is sRGB.** Wide-gamut colours can shift slightly, and there is no CMYK for print.
+- **Very large images** are refused: over 268 megapixels on computers, 64 on touch devices, 32,767 px on a side or 500 MB. Memory can run out sooner on some devices.
+- **A maximum file size is a target.** If it cannot be reached, you get the smallest version made and a note.
+- **SVGs** lose scripts, embedded HTML and outside links. SVGs that define their own entities are refused.
+- **Metadata cleaning** without re-encoding works for JPG, PNG and WebP. Convert other formats instead.
+- **Platform sizes and presets are starting points.** They are not official requirements, so check the current rules.
+- **Inside Claude,** AVIF and BMP files are saved in a ZIP, because Claude cannot save those types directly.
+
+## Shortcuts
+
+`1` to `9` and `0` switch tools, `,` opens Settings, `A` adds images, `T` changes theme, `?` lists them all. Single-key shortcuts can be turned off in Settings.
 
 ## Browser support
 
-Tested in Chromium, using sample files in every supported format. Safari, Firefox and real phones have not been tested yet.
+Tested in Chromium only. See `TESTING.md`. Safari and Firefox should work, but have not been tested. Safari cannot write WebP by itself, so the app has its own WebP encoder for that case.
 
-The page uses recent CSS and browser features, so use an up-to-date browser.
+## Project layout
 
-## How it works
+```
+index.html           Page shell and icons
+css/app.css          Design tokens and styles
+js/core.js           Helpers, settings, saving, ZIP, image library
+js/codecs.js         Format detection, SVG cleaning, decoding, resizing, encoding
+js/metadata.js       Reading and removing EXIF, XMP, IPTC and text
+js/edits.js          Draws non-destructive edits
+js/components.js     Shared controls, dialogs, comparison, suggestions
+js/queue.js          Converter, Compressor and Resizer
+js/editor.js         Editor
+js/tools.js          Background, Colours and Metadata
+js/utilities.js      Merge, Split, Favicons, Duplicates, Compare
+js/app.js            Dashboard, Workspace, Settings, navigation, keyboard
+vendor/              Codecs, font and their licences
+```
 
-Everything is in `png-studio.html`, with styles beside the section they belong to and one script at the end.
+Codecs load only when a format needs them. Most run in background workers, so the page stays responsive.
 
-1. `sniff()` reads the first bytes of a file to find its real format.
-2. `decode()` opens the image with the browser, or with a decoder for HEIC and TIFF. SVGs go through `cleanSvg()` first.
-3. `convert()` draws the image to a canvas, exports the PNG and makes a thumbnail.
-4. `run()` works through the queue one file at a time to limit memory use. A failed file does not stop the rest.
-5. `zip()` writes the ZIP without an outside library.
+## Licences
 
-### Common changes
-
-| To change | Edit |
-| --- | --- |
-| Colours, corners and shadows | The variables under `Tokens` at the top of the styles |
-| SVG size choices | The `name="svg"` radio buttons in Settings |
-| Decoder versions | `heic()` and `tiff()`. The TIFF scripts also need new `integrity` hashes. |
-
-## Troubleshooting
-
-| Problem | Try |
-| --- | --- |
-| "Decoder could not be downloaded" | Check your connection or ad blocker, then click **Retry**. |
-| "It may be damaged or incomplete" | Open the original in another app to check it, then export it again. |
-| "Larger than your browser can handle" | Use a computer, or a smaller copy of the image. |
-| Download does nothing | Allow downloads for the page in your browser. |
-
-## Third-party software
-
-PNG Studio uses `heic-to`, `utif2`, `pako` and the Geist font. Each has its own licence, so check them before you redistribute the app. No licence has been chosen for PNG Studio itself.
+`vendor/LICENSES.txt` lists the third-party code. HEIC support uses heic-to and libheif under the LGPL, which has conditions if you distribute the app. No licence has been chosen for PNG Studio Pro itself.
