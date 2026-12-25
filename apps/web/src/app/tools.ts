@@ -13,6 +13,8 @@ import {
   LayoutDashboard,
   LayoutGrid,
   LibraryBig,
+  LockKeyhole,
+  MonitorSmartphone,
   MousePointerClick,
   Package,
   Palette,
@@ -21,11 +23,13 @@ import {
   Scaling,
   Settings as SettingsIcon,
   Shrink,
+  SlidersHorizontal,
   Sparkles,
   Store,
   SunMedium,
   SwatchBook,
   Tag,
+  UserRound,
   Workflow,
   Wrench,
   ZoomIn,
@@ -94,7 +98,7 @@ export const WORKSPACES: Workspace[] = [
         words:
           'edit crop rotate flip straighten perspective adjust brightness contrast filter text watermark frame photo image',
         key: '3',
-        milestone: 7,
+        milestone: 8,
       },
       {
         id: 'compress',
@@ -104,7 +108,7 @@ export const WORKSPACES: Workspace[] = [
         icon: Shrink,
         about: 'Make files smaller and compare the result',
         words: 'compress reduce shrink smaller file size kb optimise optimize image photo',
-        milestone: 7,
+        milestone: 8,
       },
       {
         id: 'resize',
@@ -114,7 +118,7 @@ export const WORKSPACES: Workspace[] = [
         icon: Scaling,
         about: 'Exact sizes, limits and platform sizes',
         words: 'resize scale dimensions pixels instagram amazon whatsapp image photo',
-        milestone: 7,
+        milestone: 8,
       },
       {
         id: 'background',
@@ -124,7 +128,7 @@ export const WORKSPACES: Workspace[] = [
         icon: Eraser,
         about: 'Erase a plain backdrop by colour or brush',
         words: 'background erase remove plain white transparent brush image',
-        milestone: 7,
+        milestone: 8,
       },
       {
         id: 'colour',
@@ -134,7 +138,7 @@ export const WORKSPACES: Workspace[] = [
         icon: Droplet,
         about: 'Read colours and palettes from an image',
         words: 'color picker palette hex rgb eyedropper image',
-        milestone: 7,
+        milestone: 8,
       },
       {
         id: 'metadata',
@@ -144,7 +148,7 @@ export const WORKSPACES: Workspace[] = [
         icon: Tag,
         about: 'See and remove camera and location details',
         words: 'exif gps location camera privacy clean strip image',
-        milestone: 7,
+        milestone: 8,
       },
       {
         id: 'utilities',
@@ -154,7 +158,7 @@ export const WORKSPACES: Workspace[] = [
         about: 'Merge, split, favicons, duplicates, print size and more',
         words: 'merge split favicon duplicate compare print screenshot',
         key: '0',
-        milestone: 7,
+        milestone: 8,
       },
     ],
   },
@@ -172,7 +176,7 @@ export const WORKSPACES: Workspace[] = [
         about: 'Layers, text, shapes, blending and guides',
         words: 'design layers canvas poster banner text shapes graphic',
         key: '4',
-        milestone: 8,
+        milestone: 9,
       },
       {
         id: 'templates',
@@ -181,7 +185,7 @@ export const WORKSPACES: Workspace[] = [
         icon: LayoutGrid,
         about: 'Editable layouts for shops and social',
         words: 'template layout banner story post sale',
-        milestone: 8,
+        milestone: 9,
       },
       {
         id: 'ecommerce',
@@ -191,7 +195,7 @@ export const WORKSPACES: Workspace[] = [
         icon: Store,
         about: 'One layout, every product, in one run',
         words: 'ecommerce product amazon flipkart listing batch catalogue photo',
-        milestone: 8,
+        milestone: 9,
       },
       {
         id: 'colourlab',
@@ -201,7 +205,7 @@ export const WORKSPACES: Workspace[] = [
         icon: SwatchBook,
         about: 'Harmony, gradients, contrast and brand palettes',
         words: 'color harmony gradient contrast brand palette',
-        milestone: 8,
+        milestone: 9,
       },
     ],
   },
@@ -219,7 +223,7 @@ export const WORKSPACES: Workspace[] = [
         about: 'A neural network finds the subject',
         words: 'ai remove background cutout cut out transparent subject image photo',
         key: '5',
-        milestone: 9,
+        milestone: 10,
       },
       {
         id: 'ai-select',
@@ -229,7 +233,7 @@ export const WORKSPACES: Workspace[] = [
         icon: MousePointerClick,
         about: 'Click an object to cut it out',
         words: 'ai select object click mask segment',
-        milestone: 9,
+        milestone: 10,
       },
       {
         id: 'ai-upscale',
@@ -239,7 +243,7 @@ export const WORKSPACES: Workspace[] = [
         icon: ZoomIn,
         about: 'Enlarge 2 or 4 times with added detail',
         words: 'ai upscale enlarge bigger resolution super image photo',
-        milestone: 9,
+        milestone: 10,
       },
       {
         id: 'ai-enhance',
@@ -249,7 +253,7 @@ export const WORKSPACES: Workspace[] = [
         icon: SunMedium,
         about: 'Reduce noise and compression marks',
         words: 'ai enhance improve denoise noise sharpen quality image photo',
-        milestone: 9,
+        milestone: 10,
       },
     ],
   },
@@ -267,7 +271,7 @@ export const WORKSPACES: Workspace[] = [
         about: 'Shapes, materials, light, water, particles, animation',
         words: '3d scene model render material light animation water particles bloom',
         key: '6',
-        milestone: 10,
+        milestone: 11,
       },
       {
         id: 'mockups',
@@ -277,7 +281,7 @@ export const WORKSPACES: Workspace[] = [
         icon: Package,
         about: 'Put your product picture in a lit 3D scene',
         words: '3d product mockup bottle box jar packaging render',
-        milestone: 10,
+        milestone: 11,
       },
     ],
   },
@@ -294,7 +298,7 @@ export const WORKSPACES: Workspace[] = [
         about: 'Chain steps and run them on many images',
         words: 'automation workflow batch steps recipe',
         key: '7',
-        milestone: 11,
+        milestone: 12,
       },
       {
         id: 'workspace',
@@ -304,7 +308,7 @@ export const WORKSPACES: Workspace[] = [
         about: 'Sort, select and export everything you have open',
         words: 'batch workspace files sort select export images',
         key: '8',
-        milestone: 11,
+        milestone: 12,
       },
       {
         id: 'presets',
@@ -329,7 +333,7 @@ export const WORKSPACES: Workspace[] = [
         about: 'Saved designs and 3D scenes',
         words: 'project saved open history version import',
         key: '9',
-        milestone: 8,
+        milestone: 7,
       },
       {
         id: 'assets',
@@ -338,7 +342,7 @@ export const WORKSPACES: Workspace[] = [
         icon: Images,
         about: 'Files you keep, with folders, tags and search',
         words: 'assets files logos keep tags folders favourites duplicates models',
-        milestone: 5,
+        milestone: 6,
       },
       {
         id: 'library',
@@ -347,7 +351,7 @@ export const WORKSPACES: Workspace[] = [
         icon: LibraryBig,
         about: 'Your palettes, materials, templates and workflows',
         words: 'library assets palettes materials saved',
-        milestone: 8,
+        milestone: 9,
       },
       {
         id: 'storage',
@@ -356,7 +360,7 @@ export const WORKSPACES: Workspace[] = [
         icon: Database,
         about: 'Backups, space used and clean-up',
         words: 'storage backup restore export space quota clean disk database offline',
-        milestone: 13,
+        milestone: 7,
       },
     ],
   },
@@ -369,7 +373,7 @@ export const PERFORMANCE: Tool = {
   icon: ChartNoAxesColumn,
   about: 'What is running and how long it takes',
   words: 'performance speed tasks queue memory workers gpu cpu monitor faster',
-  milestone: 14,
+  milestone: 13,
 };
 export const SETTINGS: Tool = {
   id: 'settings',
@@ -381,6 +385,42 @@ export const SETTINGS: Tool = {
   key: ',',
 };
 
+/** The pages about the person. They are in the profile menu and not among the tools. */
+export const ACCOUNT_PAGES: Tool[] = [
+  {
+    id: 'account-profile',
+    name: 'Profile',
+    path: 'account/profile',
+    icon: UserRound,
+    about: 'Your name and picture',
+    words: 'account profile name avatar picture photo email',
+  },
+  {
+    id: 'account-security',
+    name: 'Security',
+    path: 'account/security',
+    icon: LockKeyhole,
+    about: 'Change your password',
+    words: 'account security password change',
+  },
+  {
+    id: 'account-sessions',
+    name: 'Devices',
+    path: 'account/sessions',
+    icon: MonitorSmartphone,
+    about: 'Where you are signed in',
+    words: 'account sessions devices sign out logout everywhere',
+  },
+  {
+    id: 'account-preferences',
+    name: 'Preferences',
+    path: 'account/preferences',
+    icon: SlidersHorizontal,
+    about: 'Theme and what you use PixelVolt for',
+    words: 'account preferences theme interests',
+  },
+];
+
 export const STUDIO_TOOLS: Tool[] = WORKSPACES.flatMap((w) => w.tools);
 export const ALL_TOOLS: Tool[] = [DASHBOARD, ...STUDIO_TOOLS, PERFORMANCE, SETTINGS];
 
@@ -391,5 +431,5 @@ export const workspaceOf = (t: Tool): Workspace | undefined => WORKSPACES.find((
 /** The tool an address belongs to. */
 export function toolAt(pathname: string): Tool | undefined {
   const path = pathname.replace(/^\/app\/?/, '').replace(/\/+$/, '');
-  return ALL_TOOLS.find((t) => t.path === path);
+  return [...ALL_TOOLS, ...ACCOUNT_PAGES].find((t) => t.path === path);
 }

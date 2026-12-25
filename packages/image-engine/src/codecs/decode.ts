@@ -72,7 +72,8 @@ async function decodeTiff(file: Blob): Promise<{ pic: Pic; note: string }> {
 }
 
 async function decodeHeic(file: Blob): Promise<Pic> {
-  const { heicTo } = await import('heic-to');
+  // The build that needs no code written at run time, which the security rules of the finished site forbid
+  const { heicTo } = await import('heic-to/csp');
   const b = (await heicTo({ blob: file, type: 'bitmap' })) as ImageBitmap;
   try {
     const c = canvas(b.width, b.height);

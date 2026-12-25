@@ -356,6 +356,17 @@ html.home {
     display: none;
   }
 }
+:where(#home) .slim {
+  display: none;
+}
+@media (max-width: 560px) {
+  :where(#home) .slim {
+    display: inline;
+  }
+  :where(#home) .wide {
+    display: none;
+  }
+}
 @media (max-width: 420px) {
   :where(#home) .hnav .wm {
     font-size: 16px;

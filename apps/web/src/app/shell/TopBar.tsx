@@ -9,6 +9,7 @@ import { pickFiles } from '@/stores/intake';
 import { clearNotes, seenNotes, useNotes } from '@/stores/notes';
 import { isDark, toggleTheme, useSettings } from '@/stores/settings';
 import { titleOf, workspaceOf, type Tool } from '../tools';
+import { AccountMenu } from './AccountMenu';
 import { openSearch, setMenu, useShell } from './ui';
 
 function Notifications() {
@@ -113,6 +114,7 @@ export function TopBar({ tool, phone }: { tool: Tool | undefined; phone: boolean
       </Button>
       <Notifications />
       <ThemeButton />
+      <AccountMenu />
     </header>
   );
 }

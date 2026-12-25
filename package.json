@@ -1,6 +1,6 @@
 {
   "name": "pixelvolt",
-  "version": "3.0.0-alpha.2",
+  "version": "3.0.0-alpha.3",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.28.0",
@@ -8,9 +8,11 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "pnpm --filter @pixelvolt/web dev",
-    "build": "pnpm --filter @pixelvolt/web build",
-    "preview": "pnpm --filter @pixelvolt/web preview",
+    "dev": "node tools/dev/run.mjs",
+    "build": "pnpm --filter @pixelvolt/web build && pnpm --filter @pixelvolt/api build",
+    "preview": "node tools/dev/run.mjs --finished",
+    "start": "pnpm --filter @pixelvolt/api start",
+    "account": "node tools/dev/run.mjs --account",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -21,7 +23,8 @@
     "build:static": "pnpm --filter @pixelvolt/web build:static",
     "licences": "node tools/licences.mjs",
     "parity": "pnpm --filter @pixelvolt/image-engine build:harness && node tools/parity.mjs",
-    "speed": "node tools/speed.mjs"
+    "speed": "node tools/speed.mjs",
+    "site": "node tools/site.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
@@ -29,7 +32,10 @@
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
+    "mailparser": "^3.15.12",
+    "mongodb-memory-server": "^12.1.0",
     "prettier": "^3.10.3",
+    "smtp-server": "^3.23.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0"
   }

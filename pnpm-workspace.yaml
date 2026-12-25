@@ -1,3 +1,8 @@
 packages:
   - apps/*
   - packages/*
+
+# These two work without their install scripts. The MongoDB for development is fetched the first time it is needed.
+ignoredBuiltDependencies:
+  - esbuild
+  - mongodb-memory-server

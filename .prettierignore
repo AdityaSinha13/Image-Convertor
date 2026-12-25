@@ -9,3 +9,9 @@ tools/.*
 **/crystal-shaders.ts
 **/crystal-mark.json
 apps/web/public
+# The finished site, made by `pnpm site`, and version 2.0
+/index.html
+/assets
+/brand
+/v2
+/.data

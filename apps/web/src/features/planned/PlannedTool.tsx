@@ -1,9 +1,8 @@
 import { ExternalLink } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 import { appPath, titleOf, toolAt } from '@/app/tools';
+import { V2_URL } from '@/app/version-two';
 import { Button } from '@/components/ui/button';
-
-const OLD = import.meta.env.VITE_V2_URL as string | undefined;
 
 /** A tool that has not moved to version 3 yet. It says so, and pretends nothing. */
 export function PlannedTool() {
@@ -19,14 +18,14 @@ export function PlannedTool() {
         {tool.about}. It works in PixelVolt 2.0 today, and moves here in milestone {tool.milestone}.
       </p>
       <div className="mt-3 flex flex-wrap justify-center gap-2">
-        {OLD && (
+        {V2_URL && (
           <Button asChild variant="default">
-            <a href={`${OLD.replace(/\/+$/, '')}/#${appPath(tool.path)}`}>
+            <a href={`${V2_URL}#${appPath(tool.path)}`}>
               Open it in 2.0 <ExternalLink />
             </a>
           </Button>
         )}
-        <Button asChild variant={OLD ? 'outline' : 'default'}>
+        <Button asChild variant={V2_URL ? 'outline' : 'default'}>
           <Link to="/app/image-studio/convert">Open the Converter</Link>
         </Button>
         <Button asChild>

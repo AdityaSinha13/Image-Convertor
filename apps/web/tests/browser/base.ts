@@ -2,17 +2,30 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type Download, type Page } from '@playwright/test';
+import { DEFAULTS } from '../../src/stores/settings';
 
 export { expect };
 export const fixture = (name: string): string => join(import.meta.dirname, 'fixtures', name);
 
 /** Every test fails if the page throws, or asks any other computer for anything. */
-export const test = base.extend<{ watched: void }>({
+export const test = base.extend<{ watched: void; settled: void }>({
+  // The tests share one account, so each of them starts with fresh settings
+  settled: [
+    async ({ page }, use) => {
+      await setSettings(page, {});
+      await use();
+    },
+    { auto: true },
+  ],
   watched: [
     async ({ page, baseURL }, use) => {
       const wrong: string[] = [];
       page.on('pageerror', (e) => wrong.push(`error: ${e.message}`));
-      page.on('console', (m) => m.type() === 'error' && wrong.push(`console: ${m.text()}`));
+      page.on('console', (m) => {
+        // The browser notes every refusal, such as a wrong password. Those are answers, not faults.
+        const refusal = /status of 4\d\d/.test(m.text()) && m.location().url.includes('/api/v1/');
+        if (m.type() === 'error' && !refusal) wrong.push(`console: ${m.text()}`);
+      });
       page.on('request', (r) => {
         const url = r.url();
         if (!/^(blob|data):/.test(url) && !url.startsWith(baseURL!) && !url.startsWith('http://127.0.0.1:4174'))
@@ -36,10 +49,20 @@ export async function openConverter(page: Page, settings?: object): Promise<void
 /** The result under the options, not the copy of it that is read out. */
 export const ready = (page: Page, text: string) => page.getByRole('complementary', { name: 'Options' }).getByText(text);
 
-export const setSettings = (page: Page, settings: object) =>
-  page.addInitScript((s) => {
-    if (!localStorage.getItem('pixelvolt-3')) localStorage.setItem('pixelvolt-3', JSON.stringify(s));
-  }, settings);
+/** Gives the signed-in person these settings, and the defaults for the rest. Does nothing for a visitor. */
+export async function setSettings(page: Page, settings: object): Promise<void> {
+  const { user, csrf } = await (await page.request.get('/api/v1/auth/session')).json();
+  if (!user) return;
+  const { rail: _rail, keep: _keep, lanes: _lanes, ...shared } = DEFAULTS;
+  const { lanes, ...mine } = settings as { lanes?: number };
+  // How many images run at once belongs to the device
+  if (lanes) await page.addInitScript((n) => localStorage.setItem('pixelvolt-3', JSON.stringify({ lanes: n })), lanes);
+  const r = await page.request.patch('/api/v1/users/me/settings', {
+    headers: { 'x-csrf-token': csrf },
+    data: { ...shared, ...mine },
+  });
+  expect(r.ok()).toBe(true);
+}
 
 /** How many images each route handled. The page route is slower and only for files that workers cannot open. */
 export const routes = (page: Page) =>

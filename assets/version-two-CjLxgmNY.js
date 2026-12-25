@@ -1,0 +1,1 @@
+import"./index-CdcwJgjh.js";var e=`./v2/`.replace(/\/+$/,``)+`/`;export{e as t};

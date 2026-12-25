@@ -2,6 +2,8 @@ import { ArrowRight, Cpu, Download, Image as ImageIcon, Search } from 'lucide-re
 import { useDeferredValue, useState } from 'react';
 import { Link } from 'react-router';
 import { appPath, STUDIO_TOOLS, WORKSPACES } from '@/app/tools';
+import { V2_URL } from '@/app/version-two';
+import { GATED } from '@/lib/edition';
 import { useMedia } from '@/lib/use-media';
 import { art } from './art';
 import { WIDE_MOUSE } from './home-motion';
@@ -16,7 +18,11 @@ export const Why = () => (
     <div className="wrap">
       <div className="shead">
         <h2>Built to stay with you</h2>
-        <p>PixelVolt runs in your browser. There is no account and no server doing the work.</p>
+        <p>
+          {GATED
+            ? 'PixelVolt does its work in your browser. Your account keeps your settings. Your pictures stay with you.'
+            : 'PixelVolt runs in your browser. There is no account and no server doing the work.'}
+        </p>
       </div>
       <div className="facts">
         <article className="f-local">
@@ -148,8 +154,15 @@ export function AllTools() {
             <h2>All {STUDIO_TOOLS.length} tools</h2>
             {here < STUDIO_TOOLS.length && (
               <p style={{ marginTop: 14 }}>
-                Version 3 is being built. {here} of them are here so far, and the rest are marked. All of them work in
-                version 2.0.
+                Version 3 is being built. {here} of them are here so far, and the rest are marked. All of them work in{' '}
+                {V2_URL ? (
+                  <a href={V2_URL} style={{ textDecoration: 'underline', textUnderlineOffset: 4 }}>
+                    version 2.0
+                  </a>
+                ) : (
+                  'version 2.0'
+                )}
+                .
               </p>
             )}
           </div>
@@ -191,14 +204,14 @@ export function AllTools() {
   );
 }
 
-export const Final = ({ onFly }: { onFly: React.MouseEventHandler }) => (
+export const Final = ({ to, onFly }: { to: string; onFly: React.MouseEventHandler }) => (
   <section className="final night" id="start" tabIndex={-1}>
     <div className="wrap">
       <h2>
         <span>Your creative workflow.</span> <em>Reimagined.</em>
       </h2>
       <p>Everything you need to create, transform and bring ideas to life.</p>
-      <Link className="btn volt big" to="/app" onClick={onFly}>
+      <Link className="btn volt big" to={to} onClick={onFly}>
         Enter PixelVolt <ArrowRight className="ic" aria-hidden />
       </Link>
     </div>

@@ -1,4 +1,5 @@
 import { fileSize } from '@pixelvolt/image-engine';
+import type { Interest } from '@pixelvolt/shared';
 import { RefreshCw, X } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import { appPath, WORKSPACES } from '@/app/tools';
@@ -9,13 +10,34 @@ import { Card } from '@/components/ui/card';
 import { IconButton } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
 import { many } from '@/lib/text';
+import { useAccount } from '@/stores/account';
 import { itemName, listItems, removeItems, useLibrary } from '@/stores/library';
 import { queues } from '@/stores/queues';
 import { useSettings } from '@/stores/settings';
 
+/** Which workspace each interest points to. */
+const LEADS_TO: Record<Interest, string> = {
+  'image-editing': 'image-studio',
+  'ai-enhancement': 'ai',
+  'graphic-design': 'creative',
+  '3d-modeling': '3d',
+  automation: 'automation',
+};
+const greeting = (hour: number) =>
+  hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+
 export function Dashboard() {
+  const user = useAccount((s) => s.user);
+  const first = new Set(user?.interests.map((i) => LEADS_TO[i]));
+  // What the person came for goes first. The rest keeps its order.
+  const workspaces = [...WORKSPACES.filter((w) => first.has(w.path)), ...WORKSPACES.filter((w) => !first.has(w.path))];
   return (
     <div className="grid gap-8">
+      {user && (
+        <p className="-mb-2 font-display text-[clamp(24px,3vw,34px)] leading-tight font-bold tracking-[-.03em]">
+          {greeting(new Date().getHours())}, {user.fullName.split(' ')[0]}
+        </p>
+      )}
       <Card className="p-2.5">
         <DropZone
           title="Drop your images here"
@@ -25,7 +47,7 @@ export function Dashboard() {
       </Card>
       <OpenImages />
       <div className="grid gap-7">
-        {WORKSPACES.map((w) => (
+        {workspaces.map((w) => (
           <section key={w.name}>
             <h2 className="flex items-center gap-2.5 text-[15px]">
               <w.icon className="size-5 text-accent-foreground" />

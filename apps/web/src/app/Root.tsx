@@ -5,6 +5,7 @@ import { Outlet } from 'react-router';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useMedia } from '@/lib/use-media';
+import { startAccount } from '@/stores/account';
 import { useAnnouncer } from '@/stores/notes';
 import { applyLook, useSettings, type Settings } from '@/stores/settings';
 import { CommandSearch } from './shell/CommandSearch';
@@ -19,6 +20,8 @@ useSettings.subscribe((s) => {
   applyLook(s);
   fromSettings(s);
 });
+
+startAccount();
 
 const report = (e: Error) => console.error(e);
 

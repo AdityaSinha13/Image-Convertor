@@ -192,7 +192,7 @@ async function firstTab(): Promise<boolean> {
   for (let i = 0; i < 4; i++) {
     const mine = await new Promise<boolean>((ok) => {
       navigator.locks
-        .request('pixelvolt-3-workspace', { ifAvailable: true }, (lock) => {
+        .request(`${db.name}-workspace`, { ifAvailable: true }, (lock) => {
           ok(!!lock);
           return lock ? new Promise(() => {}) : null;
         })

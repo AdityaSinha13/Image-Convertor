@@ -5,6 +5,8 @@ const args = ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignor
 // Set PV_CHROMIUM to use a browser other than the one Playwright installs
 const launchOptions = { args, executablePath: process.env.PV_CHROMIUM || undefined };
 const site = 'http://127.0.0.1:4173';
+/** The signed-in browser that most tests start from. */
+const MEMBER = 'test-results/.member/state.json';
 
 export default defineConfig({
   testDir: 'tests/browser',
@@ -13,13 +15,27 @@ export default defineConfig({
   reporter: [['list']],
   use: { baseURL: site, launchOptions, trace: 'retain-on-failure' },
   projects: [
-    { name: 'desktop', use: { viewport: { width: 1440, height: 900 } }, testIgnore: 'phone.spec.ts' },
-    { name: 'phone', use: { ...devices['Pixel 7'], launchOptions }, testMatch: 'phone.spec.ts' },
+    { name: 'member', testMatch: 'member.setup.ts' },
+    {
+      name: 'desktop',
+      use: { viewport: { width: 1440, height: 900 }, storageState: MEMBER },
+      testIgnore: ['phone.spec.ts', 'accounts.spec.ts', 'member.setup.ts'],
+      dependencies: ['member'],
+    },
+    {
+      name: 'phone',
+      use: { ...devices['Pixel 7'], launchOptions, storageState: MEMBER },
+      testMatch: 'phone.spec.ts',
+      dependencies: ['member'],
+    },
+    // These start as visitors
+    { name: 'accounts', use: { viewport: { width: 1440, height: 900 } }, testMatch: 'accounts.spec.ts' },
   ],
   webServer: [
     {
-      command: 'pnpm build && pnpm preview --host 127.0.0.1 --strictPort --bypass-lock',
-      url: site,
+      command: 'node tests/browser/stack.mjs',
+      url: `${site}/api/health`,
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { KeyList } from '@/app/shell/shortcuts';
 import { Dialog } from '@/components/ui/dialog';
+import { ACCOUNTS, GATED } from '@/lib/edition';
 
 export type Question = 'keys' | 'privacy' | 'docs' | 'licences' | 'version';
 
@@ -19,15 +21,24 @@ const ANSWERS: Record<Question, { title: string; body: ReactNode }> = {
     body: (
       <>
         <p>
-          PixelVolt works on your device. It has no upload step, no account and no analytics, and it never sends your
-          images or their names anywhere.
+          {GATED
+            ? 'The tools work on your device. They have no upload step, and your images and their names are never sent anywhere. Your account holds your name, email address, settings and presets. There are no analytics.'
+            : 'PixelVolt works on your device. It has no upload step, no account and no analytics, and it never sends your images or their names anywhere.'}
         </p>
         <p>The fonts and converters are part of the app, so it asks nothing of other companies while you use it.</p>
         <p>
-          Settings are saved in this browser, and so are the images you have open, so they are still there next time.
-          You can turn that off, and erase them, under Settings. Clearing browser data removes everything.
+          The images you have open are saved in this browser, so they are still there next time. You can turn that off,
+          and erase them, under Settings. Clearing browser data removes them.
+          {!GATED && ' Settings are saved the same way.'}
         </p>
         <p>If this copy is on a website, its host can see ordinary page visits, but not your images.</p>
+        {ACCOUNTS && (
+          <p>
+            <Link to="/privacy" className="text-accent-foreground underline underline-offset-[3px]">
+              Read the full Privacy Policy
+            </Link>
+          </p>
+        )}
       </>
     ),
   },
@@ -36,7 +47,10 @@ const ANSWERS: Record<Question, { title: string; body: ReactNode }> = {
     body: (
       <>
         <h3 className="font-semibold">Start</h3>
-        <p>Open the app, then drop in images, paste them, or choose a folder.</p>
+        <p>
+          {GATED && 'Create a free account and confirm your email address. '}Open the app, then drop in images, paste
+          them, or choose a folder.
+        </p>
         <h3 className="font-semibold">Find anything</h3>
         <p>Press Ctrl K, or Command K on a Mac, and type what you want to do, such as “convert to png”.</p>
         <h3 className="font-semibold">Good to know</h3>
@@ -50,7 +64,7 @@ const ANSWERS: Record<Question, { title: string; body: ReactNode }> = {
       <>
         <List
           items={[
-            'React, React Router, Radix, Tailwind CSS, Zustand, TanStack Query, cmdk, Sonner, utif2, pako, upng-js, gifenc: MIT',
+            'React, React Router, Radix, Framer Motion, Zod, Tailwind CSS, Zustand, TanStack Query, cmdk, Sonner, utif2, pako, upng-js, gifenc: MIT',
             'jSquash AVIF and WebP, Dexie: Apache-2.0',
             'heic-to with libheif: LGPL-3.0',
             'GSAP: standard no-charge licence',
@@ -75,12 +89,12 @@ const ANSWERS: Record<Question, { title: string; body: ReactNode }> = {
     body: (
       <>
         <p>
-          PixelVolt is being rebuilt so that it can offer accounts, cloud projects and heavier processing. Tools move
-          over one group at a time.
+          PixelVolt is being rebuilt so that it can offer cloud projects and heavier processing. Tools move over one
+          group at a time.
         </p>
         <List
           items={[
-            'Here now: the Converter, export presets, search, themes and settings',
+            `Here now: ${GATED ? 'accounts, ' : ''}the Converter, export presets, search, themes and settings`,
             'Files come out the same as in version 2.0',
             'Every tool that has not moved yet is marked, and still works in version 2.0',
           ]}

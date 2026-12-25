@@ -1,0 +1,50 @@
+# The services PixelVolt needs, for people who like Docker. `pnpm dev` works without any of this.
+#
+#   docker compose up -d                   MongoDB, Redis and a test inbox (http://localhost:8025)
+#   docker compose --profile app up -d     the same, and the finished app at http://localhost:4000
+#
+# To use them with `pnpm dev`, put these in apps/api/.env:
+#   MONGODB_URI=mongodb://127.0.0.1:27017/pixelvolt
+#   REDIS_URL=redis://127.0.0.1:6379
+# The ports are open to this computer only, because these services have no passwords.
+services:
+  mongo:
+    image: mongo:8
+    ports: ['127.0.0.1:27017:27017']
+    volumes: ['mongo:/data/db']
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.runCommand({ ping: 1 }).ok']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  redis:
+    image: redis:7-alpine
+    ports: ['127.0.0.1:6379:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 3s
+      retries: 6
+  mailpit:
+    image: axllent/mailpit
+    ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
+  app:
+    profiles: [app]
+    build: .
+    ports: ['127.0.0.1:4000:4000']
+    # Holds the two secrets. `pnpm dev` makes it, or copy apps/api/.env.example and fill them in.
+    env_file: apps/api/.env
+    environment:
+      # "production" would ask for https and a real mail service
+      NODE_ENV: development
+      PORT: 4000
+      CLIENT_URL: http://localhost:4000
+      MONGODB_URI: mongodb://mongo:27017/pixelvolt
+      REDIS_URL: redis://redis:6379
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+    depends_on:
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+volumes:
+  mongo:

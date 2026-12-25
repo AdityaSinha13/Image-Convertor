@@ -4,7 +4,19 @@ import globals from 'globals';
 import ts from 'typescript-eslint';
 
 export default ts.config(
-  { ignores: ['**/dist', '**/dist-*', '**/node_modules', '**/playwright-report', '**/test-results', 'tools/.*'] },
+  {
+    ignores: [
+      'assets/**',
+      'v2/**',
+      'sw.js',
+      '**/dist',
+      '**/dist-*',
+      '**/node_modules',
+      '**/playwright-report',
+      '**/test-results',
+      'tools/.*',
+    ],
+  },
   js.configs.recommended,
   ...ts.configs.recommended,
   {
@@ -15,9 +27,10 @@ export default ts.config(
       'no-console': ['error', { allow: ['warn', 'error'] }],
     },
   },
+  { files: ['apps/api/**'], rules: { 'no-console': ['error', { allow: ['info', 'warn', 'error'] }] } },
   { files: ['apps/web/src/**/*.{ts,tsx}'], ...hooks.configs.flat['recommended-latest'] },
   {
-    files: ['tools/**', '**/*.config.{js,ts}'],
+    files: ['tools/**', '**/*.mjs', '**/*.config.{js,ts}', '**/build.mjs'],
     languageOptions: { globals: globals.node },
     rules: { 'no-console': 'off' },
   },

@@ -1,12 +1,15 @@
 import { Command } from 'cmdk';
-import { Home, Keyboard, Plus, Search, Settings, SunMoon } from 'lucide-react';
+import { Home, Keyboard, LogOut, Plus, Search, Settings, SunMoon } from 'lucide-react';
 import { Dialog } from 'radix-ui';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import { ACCOUNTS } from '@/lib/edition';
 import { short } from '@/lib/text';
+import { signOut, useAccount } from '@/stores/account';
 import { pickFiles } from '@/stores/intake';
+import { notify } from '@/stores/notes';
 import { toggleTheme } from '@/stores/settings';
-import { ALL_TOOLS, appPath, titleOf, workspaceOf } from '../tools';
+import { ACCOUNT_PAGES, ALL_TOOLS, appPath, titleOf, workspaceOf } from '../tools';
 import { rank, type Hit } from './search';
 import { openKeys, openSearch, useShell } from './ui';
 
@@ -22,8 +25,11 @@ const SETTINGS = [
   ['Privacy', 'upload data local device keep'],
 ];
 
+const leave = () => signOut().catch((e: Error) => notify(e.message, { bad: true }));
+
 function useHits(): Hit[] {
   const navigate = useNavigate();
+  const member = useAccount((s) => s.status === 'in');
   const inApp = useLocation().pathname.startsWith('/app');
   return useMemo(() => {
     const go = (path: string) => () => void navigate(path);
@@ -55,6 +61,16 @@ function useHits(): Hit[] {
       act('Switch light or dark theme', SunMoon, 'mode appearance night', toggleTheme),
       act('Show keyboard shortcuts', Keyboard, 'keys help hotkeys', openKeys),
       act('Go to the home page', Home, 'landing website start', go('/')),
+      ...(member ? [act('Sign out', LogOut, 'log out logout leave account', () => void leave())] : []),
+      ...(ACCOUNTS ? ACCOUNT_PAGES : []).map<Hit>((p) => ({
+        id: p.id,
+        group: 'Settings',
+        title: p.name,
+        note: 'Your account',
+        icon: p.icon,
+        words: `${p.about} ${p.words}`,
+        run: go(appPath(p.path)),
+      })),
       ...SETTINGS.map<Hit>(([title, words]) => ({
         id: `set:${title}`,
         group: 'Settings',
@@ -65,7 +81,7 @@ function useHits(): Hit[] {
         run: go(appPath('settings')),
       })),
     ];
-  }, [navigate, inApp]);
+  }, [navigate, inApp, member]);
 }
 
 const row =

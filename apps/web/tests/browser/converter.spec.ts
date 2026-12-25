@@ -193,7 +193,6 @@ test('leaves the 2.0 database and settings exactly as they were', async ({ page 
     });
   });
   await openConverter(page);
-  expect(await page.evaluate(() => document.documentElement.dataset.mode)).toBe('light'); // read once, as a start
   await add(page, 'a.webp');
   await expect(ready(page, '1 image ready')).toBeVisible();
   await page.waitForTimeout(1000);

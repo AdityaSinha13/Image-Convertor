@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/dist-*
+**/.env
+**/.env.local
+.data
+.git
+assets
+brand
+index.html
+sw.js
+**/test-results
+**/playwright-report

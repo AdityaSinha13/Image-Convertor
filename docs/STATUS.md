@@ -1,32 +1,46 @@
 # What is done
 
-Milestone 2, "React foundation and design system". 25 December 2026.
+Milestone 3, "Accounts, sign-in and access". 25 December 2026.
 
-## Finished
+## New in this milestone
 
-- **Workspace.** pnpm monorepo, TypeScript in strict mode, ESLint, Prettier, Vitest, Playwright.
-- **Image engine** (`packages/image-engine`). The engine of 2.0 as typed modules. Its workers are real files, so making the code smaller can no longer break them.
-- **Design system.** The 2.0 colours, type and motion as Tailwind tokens, under the names shadcn/ui expects. Buttons, dialogs, selects, sliders, switches, tooltips, popovers, messages, search and labelled fields.
-- **App shell.** Menu, top bar, search (Ctrl K), notifications, themes and accents, shortcuts, error screens, phone layout, deep links, old 2.0 addresses.
-- **Converter.** Everything it does in 2.0.
-- **Export presets** and **Settings**, because the Converter depends on them.
-- **Dashboard.** Drop area, open images, all tools.
-- **Workspace memory.** Open images, lists, finished files and options come back after closing the browser. They are kept in a new database called `pixelvolt-3`.
-- **Home page.** Same design, crystal and motion as 2.0.
+- **Server** (`apps/api`). Express, TypeScript and MongoDB with Mongoose. See [API.md](API.md).
+- **Accounts.** Registration, a six-digit code by email, sign-in, "Remember me", forgotten passwords, suspended accounts, roles.
+- **Pages.** Sign in, create account, enter the code, forgotten password, new password. The crystal comes apart and what you fill in puts it together, one shard for each digit of the code.
+- **The lock.** Nothing under `/app` or `/v2/` opens without a confirmed account, in the page and on the server.
+- **Welcome steps.** Name, interests, theme. Every step can be skipped. Interests decide which workspaces come first on the dashboard.
+- **Your account.** Profile menu, name, picture, password, devices, preferences.
+- **Settings and presets** follow the account.
+- **Home page.** Same design. Visitors get Sign in and Create free account. A picture they drop is not opened until they have an account, and then it is waiting for them.
+- **Terms and Privacy Policy.** Drafts that say what this version does.
+- **Running it.** `pnpm dev` brings its own MongoDB and test inbox. Docker files are there too.
+
+## Finished earlier
+
+The image engine, design system, app shell, Converter, export presets, settings, dashboard and home page.
 
 ## Not finished
 
-| What                                                                                                              | When                      |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| 23 of the 25 tools                                                                                                | Milestones 5, 7 to 11, 13 |
-| Server, database, accounts, cloud storage                                                                         | Milestones 3 to 6         |
-| Six of the eight live demos on the home page. They need the AI and 3D engines, so only two are shown              | Milestones 9 and 10       |
-| Opening the example projects from the home page. They are pictures for now                                        | Milestones 8 and 10       |
-| Dashboard shortcuts, recent projects and suggestions for each image                                               | With the tools they open  |
-| Bringing over projects and images from 2.0. Settings and presets are copied once, if both run at the same address | Milestone 13              |
-| Working offline after the first visit                                                                             | Milestone 13              |
-| Graphics card setting. The code is in the engine, but only photo edits use it                                     | Milestone 7               |
-| Tests in Firefox and Safari                                                                                       | Milestone 14              |
+The order follows the plan of 17 milestones.
+
+| What                                                                          | When               |
+| ----------------------------------------------------------------------------- | ------------------ |
+| Projects saved to the account                                                 | Milestones 4 and 7 |
+| Recent projects, favourites and history on the dashboard                      | Milestone 5, 7     |
+| Cloud files and the asset library                                             | Milestone 6        |
+| 23 of the 25 tools                                                            | Milestones 6 to 13 |
+| Changing the email address, exporting and deleting an account                 | Milestone 5        |
+| Admin panel. Until then: `pnpm account`                                       | Milestone 14       |
+| Sharing, notifications from the server                                        | Milestone 15       |
+| Bringing over projects from 2.0, and images opened before there were accounts | Milestone 7        |
+| Working offline after the first visit                                         | Milestone 16       |
+| Tests in Firefox and Safari                                                   | Milestone 17       |
+
+## Good to know
+
+- Images opened in version 3 before this milestone are in a browser database called `pixelvolt-3`. It is left alone, and nothing shows it yet.
+- Version 2.0 on the server starts empty for each account. Projects you saved in 2.0 at your GitHub Pages address stay there. To move one, export it there and import it here.
+- Version 2.0 on the server has no offline mode, because its offline copy would open without signing in.
 
 ## Different from 2.0 on purpose
 

@@ -1,0 +1,316 @@
+{
+ "convert 01mb.jpg to webp": {
+  "ms": 418.48604354857525,
+  "out": 325408,
+  "bad": 0,
+  "n": 1,
+  "dims": [
+   2400,
+   1600
+  ],
+  "importMs": 92,
+  "convertMs": 327,
+  "longestFreeze": 49,
+  "blocked": 0,
+  "in": 889931,
+  "peakMB": 330,
+  "runs": [
+   437,
+   418,
+   411
+  ]
+ },
+ "convert 10mb.jpg to webp": {
+  "ms": 2848.7833095550595,
+  "out": 3867280,
+  "bad": 0,
+  "n": 1,
+  "dims": [
+   6000,
+   4000
+  ],
+  "importMs": 461,
+  "convertMs": 2388,
+  "longestFreeze": 291,
+  "blocked": 241,
+  "in": 9814782,
+  "peakMB": 730,
+  "runs": [
+   2886,
+   2830,
+   2849
+  ]
+ },
+ "convert 25mb.png to webp": {
+  "ms": 1756.7900577545224,
+  "out": 1107040,
+  "bad": 0,
+  "n": 1,
+  "dims": [
+   4900,
+   3300
+  ],
+  "importMs": 460,
+  "convertMs": 1297,
+  "longestFreeze": 254,
+  "blocked": 204,
+  "in": 23918046,
+  "peakMB": 579,
+  "runs": [
+   1763,
+   1757,
+   1742
+  ]
+ },
+ "convert 50mb.png to webp": {
+  "ms": 3339.2599380493048,
+  "out": 2092116,
+  "bad": 0,
+  "n": 1,
+  "dims": [
+   6900,
+   4600
+  ],
+  "importMs": 845,
+  "convertMs": 2494,
+  "longestFreeze": 476,
+  "blocked": 426,
+  "in": 45421205,
+  "peakMB": 858,
+  "runs": [
+   3333,
+   3339,
+   3350
+  ]
+ },
+ "convert 10mb.jpg to png": {
+  "ms": 1787.1110202789132,
+  "out": 45052797,
+  "bad": 0,
+  "n": 1,
+  "dims": [
+   6000,
+   4000
+  ],
+  "importMs": 464,
+  "convertMs": 1323,
+  "longestFreeze": 289,
+  "blocked": 239,
+  "in": 9814782,
+  "peakMB": 658,
+  "runs": [
+   1787,
+   1743,
+   1787
+  ]
+ },
+ "resize 96MP to 2000px": {
+  "ms": 1149.2048744201602,
+  "out": 220638,
+  "bad": 0,
+  "n": 1,
+  "dims": [
+   2000,
+   1333
+  ],
+  "importMs": 866,
+  "convertMs": 283,
+  "longestFreeze": 845,
+  "blocked": 1000,
+  "in": 4734392,
+  "peakMB": 1283,
+  "runs": [
+   1149,
+   1146,
+   1152
+  ]
+ },
+ "compress 10mb under 1000KB": {
+  "ms": 1933.7132991790713,
+  "out": 1001954,
+  "bad": 0,
+  "n": 1,
+  "dims": [
+   6000,
+   4000
+  ],
+  "importMs": 457,
+  "convertMs": 1476,
+  "longestFreeze": 285,
+  "blocked": 376,
+  "in": 9814782,
+  "peakMB": 790,
+  "runs": [
+   1913,
+   1934,
+   1980
+  ]
+ },
+ "thumbnails for 100": {
+  "ms": 5004.9402713775635,
+  "n": 100,
+  "longestFreeze": 68,
+  "blocked": 19,
+  "peakMB": 1123,
+  "runs": [
+   5093,
+   5005,
+   4961
+  ]
+ },
+ "batch 100 to webp": {
+  "ms": 24586.313423919666,
+  "out": 16955086,
+  "bad": 0,
+  "n": 100,
+  "dims": [
+   1600,
+   1200
+  ],
+  "importMs": 4999,
+  "convertMs": 19587,
+  "longestFreeze": 65,
+  "blocked": 18,
+  "in": 36874852,
+  "peakMB": 1100,
+  "runs": [
+   24586,
+   24286
+  ]
+ },
+ "batch 100 resize 800 jpg": {
+  "ms": 8380.213219451893,
+  "out": 6343956,
+  "bad": 0,
+  "n": 100,
+  "dims": [
+   800,
+   600
+  ],
+  "importMs": 4983,
+  "convertMs": 3397,
+  "longestFreeze": 64,
+  "blocked": 14,
+  "in": 36874852,
+  "peakMB": 1127,
+  "runs": [
+   8380,
+   8333
+  ]
+ },
+ "batch 20 to avif": {
+  "ms": 21742.25441818236,
+  "out": 1598450,
+  "bad": 0,
+  "n": 20,
+  "dims": [
+   1600,
+   1200
+  ],
+  "importMs": 846,
+  "convertMs": 20896,
+  "longestFreeze": 35,
+  "blocked": 0,
+  "in": 7374193,
+  "peakMB": 981,
+  "runs": [
+   21742
+  ]
+ },
+ "batch 500 to webp": {
+  "ms": 172625.78310203552,
+  "out": 84775430,
+  "bad": 0,
+  "n": 500,
+  "dims": [
+   1600,
+   1200
+  ],
+  "importMs": 56009,
+  "convertMs": 116617,
+  "longestFreeze": 279,
+  "blocked": 17282,
+  "in": 184374260,
+  "peakMB": 1877,
+  "runs": [
+   172626
+  ]
+ },
+ "ai cut-out fast": {
+  "ms": 2227.79999999993,
+  "warm": 1342,
+  "longestFreeze": 137,
+  "blocked": 193,
+  "peakMB": 659,
+  "runs": [
+   2228,
+   2242,
+   2221
+  ]
+ },
+ "ai cut-out better": {
+  "ms": 3966.1999999999534,
+  "warm": 2506,
+  "longestFreeze": 268,
+  "blocked": 366,
+  "peakMB": 1105,
+  "runs": [
+   3966,
+   3854
+  ]
+ },
+ "ai upscale 600x400 x2": {
+  "ms": 21105.70000000001,
+  "warm": 20311,
+  "longestFreeze": 90,
+  "blocked": 45,
+  "peakMB": 775,
+  "runs": [
+   21106,
+   21050
+  ]
+ },
+ "3d scene frame, 60 objects": {
+  "ms": 1174.2,
+  "loadMs": 198,
+  "still1080": 2683,
+  "geometries": 79,
+  "textures": 40,
+  "peakMB": 346,
+  "runs": [
+   1174,
+   1150,
+   1190
+  ]
+ },
+ "project save": {
+  "ms": 36.09999999997672,
+  "again": 46,
+  "open": 11,
+  "storedMB": 103.3,
+  "peakMB": 646,
+  "runs": [
+   36,
+   37,
+   36
+  ]
+ },
+ "edited 24MP photo to jpg": {
+  "ms": 4417.29999999993,
+  "out": 7851238,
+  "bad": 0,
+  "n": 1,
+  "dims": [
+   6000,
+   4000
+  ],
+  "longestFreeze": 4076,
+  "blocked": 4054,
+  "peakMB": 1080,
+  "runs": [
+   4693,
+   4368,
+   4417
+  ]
+ }
+}

@@ -36,6 +36,8 @@ export interface CrystalScene {
   slots: (Spot & { lit: number })[];
   /** 0 is whole, 1 is apart. */
   split: number;
+  /** How far each shard is from its place, 0 to 1. Used in place of `split` where shards move one by one. */
+  apart?: number[];
   /** How much of the logo and small stones shows. */
   solid: number;
   /** How much of the horizon shows. */
@@ -281,7 +283,7 @@ export function createCrystal(cv: HTMLCanvasElement): Crystal | null {
 
     const shards = mesh.shards.map((m, i): Stone => {
       const a = (i * Math.PI) / 3;
-      const t = ease(between01(s.split * 1.55 - i * 0.11));
+      const t = ease(between01(s.apart?.[i] ?? s.split * 1.55 - i * 0.11));
       const home = add(rotate(base, [Math.cos(a) * 1.42 * S, Math.sin(a) * 1.42 * S, 0]), mid);
       const q0 = times(base, axis(0, 0, 1, a - Math.PI / 2));
       const to = s.slots[i];

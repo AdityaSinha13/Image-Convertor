@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { Outlet, useLocation, useNavigation } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { startSession } from '@/lib/session';
 import { useMedia } from '@/lib/use-media';
 import { notify, say } from '@/stores/notes';
-import { useIntake } from '@/stores/intake';
+import { openHeldFiles, useIntake } from '@/stores/intake';
 import { useSettings } from '@/stores/settings';
 import { titleOf, toolAt } from '../tools';
 import { FileIntake } from './FileIntake';
@@ -22,11 +22,12 @@ export function AppShell() {
   const narrow = useMedia('(max-width: 1080px)');
   const folded = useSettings((s) => s.rail);
   const over = useIntake((s) => s.over);
-  const loading = useNavigation().state === 'loading';
   useShortcuts();
 
   useEffect(() => {
     void startSession().then((kind) => {
+      // Pictures dropped on the home page before signing in
+      openHeldFiles();
       if (kind !== 'other-tab' || warned) return;
       warned = true;
       notify('PixelVolt is already open in another tab, so images added here are not kept for next time.');
@@ -55,12 +56,7 @@ export function AppShell() {
       {phone ? <MobileMenu /> : <Sidebar rail={narrow || folded} canUnfold={!narrow} />}
       <div ref={scroller} className="@container/page flex flex-1 flex-col overflow-y-auto">
         <TopBar tool={tool} phone={phone} />
-        <main
-          id="main"
-          tabIndex={-1}
-          aria-busy={loading}
-          className="mx-auto flex w-full max-w-[1480px] flex-1 flex-col p-3.5 sm:p-6"
-        >
+        <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-[1480px] flex-1 flex-col p-3.5 sm:p-6">
           <div key={pathname} className="flex flex-1 animate-fade flex-col">
             <Outlet />
           </div>

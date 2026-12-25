@@ -8,3 +8,5 @@ dist-harness
 test-results
 playwright-report
 tools/.*
+
+.data

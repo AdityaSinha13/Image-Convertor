@@ -31,10 +31,15 @@ class LocalDb extends Dexie {
   blobs!: Table<BlobRow, string>;
   meta!: Table<{ id: string; options: QueueOptions }, string>;
 
-  constructor() {
-    super(DB_NAME);
+  constructor(name: string) {
+    super(name);
     this.version(1).stores({ images: 'id, position', jobs: 'id, queue', blobs: 'id', meta: 'id' });
   }
 }
 
-export const db = new LocalDb();
+export let db = new LocalDb(DB_NAME);
+
+/** Each account has its own database, so people who share a browser never see each other's images. */
+export function openDatabaseOf(userId: string): void {
+  db = new LocalDb(`${DB_NAME}-${userId}`);
+}

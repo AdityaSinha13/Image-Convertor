@@ -5,12 +5,15 @@ import { FileIntake } from '@/app/shell/FileIntake';
 import { usesHash } from '@/app/router-mode';
 import { appPath, WORKSPACES } from '@/app/tools';
 import { LogoMark } from '@/components/Logo';
+import { ACCOUNTS, GATED } from '@/lib/edition';
 import { useMedia } from '@/lib/use-media';
-import { useIntake } from '@/stores/intake';
+import { useAccount } from '@/stores/account';
+import { holdFiles, useIntake } from '@/stores/intake';
 import { isDark, toggleTheme, useSettings } from '@/stores/settings';
 import { Answers, type Question } from './Answers';
 import { calm, useCrystalStage } from './crystal-stage';
 import { flyIn, startMotion } from './home-motion';
+import { AskAccount } from './AskAccount';
 import { LiveTools } from './LiveTools';
 import { AllTools, Final, Uses, Why } from './sections';
 import { Shards, SHARDS } from './Shards';
@@ -58,6 +61,11 @@ export function HomePage() {
   const [shard, setShard] = useState(() => Math.max(0, shardAt(hash.slice(1))));
   const [part, setPart] = useState({ id: 'top', stuck: false });
   const [menu, setMenu] = useState(false);
+  const status = useAccount((s) => s.status);
+  const visitor = GATED && status !== 'in';
+  /** What a visitor wanted to open. An empty list stands for something else that needs an account. */
+  const [asked, setAsked] = useState<File[] | null>(null);
+  const door = visitor ? '/register' : '/app';
   const [question, setQuestion] = useState<Question | null>(null);
 
   useLayoutEffect(() => {
@@ -74,6 +82,19 @@ export function HomePage() {
     useIntake.setState({ taker });
     return () => useIntake.setState((s) => (s.taker === taker ? { taker: null } : s));
   }, [navigate]);
+
+  // A visitor's files are not opened. They wait here while the visitor signs in.
+  useEffect(() => {
+    if (!visitor) return;
+    useIntake.setState({
+      gate: (files) => {
+        holdFiles(files);
+        setAsked(files);
+      },
+    });
+    return () => useIntake.setState({ gate: null });
+  }, [visitor]);
+  const members = (go: () => void) => (visitor ? setAsked([]) : go());
 
   useEffect(() => {
     const page = root.current!;
@@ -126,8 +147,8 @@ export function HomePage() {
     e.preventDefault();
     if (flying.current) return;
     flying.current = true;
-    void import('@/app/shell/AppShell');
-    flyIn(root.current!, stage.current, () => void navigate('/app'));
+    if (!visitor) void import('@/app/shell/AppShell');
+    flyIn(root.current!, stage.current, () => void navigate(door));
   };
 
   let active = PART_OF[part.id];
@@ -143,7 +164,15 @@ export function HomePage() {
         Skip to content
       </a>
       <div ref={canvas} />
-      <NavBar active={active} part={part} open={menu} onOpen={setMenu} onFly={fly} />
+      <NavBar
+        active={active}
+        part={part}
+        open={menu}
+        onOpen={setMenu}
+        onFly={fly}
+        visitor={visitor}
+        known={!ACCOUNTS || status !== 'checking'}
+      />
       <main id="hmain">
         <section className="hero night" id="top" tabIndex={-1}>
           <div className="wrap">
@@ -160,7 +189,7 @@ export function HomePage() {
               creative production — everything you need to bring your imagination to life.
             </p>
             <div className="ctas">
-              <Link className="btn volt big" to="/app" onClick={fly}>
+              <Link className="btn volt big" to={door} onClick={fly}>
                 Launch PixelVolt <ArrowRight className="ic" aria-hidden />
               </Link>
               <a className="btn ghost big" href="#features">
@@ -195,16 +224,17 @@ export function HomePage() {
                 picture of yours.
               </p>
             </div>
-            <LiveTools />
+            <LiveTools members={members} />
           </div>
         </section>
         <Why />
         <Uses />
         <AllTools />
-        <Final onFly={fly} />
+        <Final to={door} onFly={fly} />
       </main>
       <Footer onAsk={setQuestion} />
       <Answers question={question} onClose={() => setQuestion(null)} />
+      <AskAccount files={asked} onClose={() => setAsked(null)} />
       <FileIntake />
     </div>
   );
@@ -223,11 +253,15 @@ interface NavBarProps {
   open: boolean;
   onOpen(open: boolean): void;
   onFly(e: MouseEvent): void;
+  /** Has to sign in before working. */
+  visitor: boolean;
+  /** False until the server has said who this is. */
+  known: boolean;
 }
 
 const NIGHT = new Set(['top', 'features', 'uses', 'start']);
 
-function NavBar({ active, part, open, onOpen, onFly }: NavBarProps) {
+function NavBar({ active, part, open, onOpen, onFly, visitor, known }: NavBarProps) {
   const bar = useRef<HTMLElement>(null);
   useMedia('(prefers-color-scheme: dark)'); // redraws when the system theme changes
   const dark = isDark(useSettings((s) => s.theme));
@@ -271,16 +305,39 @@ function NavBar({ active, part, open, onOpen, onFly }: NavBarProps) {
         <a className="only-m" href="#features">
           Explore Workspace
         </a>
+        {visitor && (
+          <Link className="only-m" to="/login">
+            Sign in
+          </Link>
+        )}
       </nav>
       <div className="hright">
-        <a className="quiet" href="#features">
-          Explore Workspace
-        </a>
+        {visitor ? (
+          <Link className="quiet" to="/login" style={{ visibility: known ? undefined : 'hidden' }}>
+            Sign in
+          </Link>
+        ) : (
+          <a className="quiet" href="#features">
+            Explore Workspace
+          </a>
+        )}
         <button className="btn icon" type="button" aria-label={theme} title={theme} onClick={toggleTheme}>
           {dark ? <Moon className="ic" /> : <Sun className="ic" />}
         </button>
-        <Link className="btn volt" to="/app" onClick={onFly}>
-          Launch Studio
+        <Link
+          className="btn volt"
+          to={visitor ? '/register' : '/app'}
+          onClick={onFly}
+          style={{ visibility: known ? undefined : 'hidden' }}
+        >
+          {visitor ? (
+            <>
+              <span className="wide">Create free account</span>
+              <span className="slim">Sign up</span>
+            </>
+          ) : (
+            'Launch Studio'
+          )}
         </Link>
         <button
           className="btn icon"
@@ -331,6 +388,7 @@ function Footer({ onAsk }: { onAsk(q: Question): void }) {
         <nav aria-label="Details">
           <h2>Details</h2>
           {ask('privacy', 'Privacy')}
+          {ACCOUNTS && <Link to="/terms">Terms</Link>}
           {ask('docs', 'Documentation')}
           {ask('licences', 'Libraries and licences')}
           {ask('version', 'Version 3.0, in progress')}

@@ -1,6 +1,6 @@
 {
   "name": "@pixelvolt/web",
-  "version": "3.0.0-alpha.2",
+  "version": "3.0.0-alpha.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@pixelvolt/image-engine": "workspace:*",
+    "@pixelvolt/shared": "workspace:*",
     "@tanstack/react-query": "^5.108.9",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

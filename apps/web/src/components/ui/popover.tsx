@@ -5,12 +5,14 @@ interface PopoverProps {
   trigger: ReactNode;
   label: string;
   children: ReactNode;
+  /** Leave out to let it look after itself. */
+  open?: boolean;
   onOpenChange?(open: boolean): void;
 }
 
-export function Popover({ trigger, label, children, onOpenChange }: PopoverProps) {
+export function Popover({ trigger, label, children, open, onOpenChange }: PopoverProps) {
   return (
-    <P.Root onOpenChange={onOpenChange}>
+    <P.Root open={open} onOpenChange={onOpenChange}>
       <P.Trigger asChild>{trigger}</P.Trigger>
       <P.Portal>
         <P.Content

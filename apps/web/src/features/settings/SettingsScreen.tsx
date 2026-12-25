@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/components/ui/dialog';
 import { KeyList } from '@/app/shell/shortcuts';
 import { FORMAT_CHOICES } from '@/features/converter/ConverterOptions';
 import { cn } from '@/lib/cn';
+import { ACCOUNTS } from '@/lib/edition';
 import { flushSession, forgetSession } from '@/lib/session';
 import { notify } from '@/stores/notes';
 import { ACCENTS, DEFAULTS, setSettings, useSettings, type Accent } from '@/stores/settings';
@@ -157,8 +158,9 @@ export function SettingsScreen() {
         </Section>
         <Section title="Privacy">
           <p className="text-sm">
-            Everything happens on this device. The app has no upload step, no account and no analytics, and it never
-            sends your images or their names anywhere.
+            {ACCOUNTS
+              ? 'Images are opened, edited and converted on this device. The tools have no upload step, and your images and their names are never sent anywhere. Your account keeps your name, email address, settings and presets.'
+              : 'Everything happens on this device. The app has no upload step, no account and no analytics, and it never sends your images or their names anywhere.'}
           </p>
           <SwitchField
             label="Keep open images for next time"

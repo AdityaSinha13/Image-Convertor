@@ -70,7 +70,12 @@ const DEMOS = [
 
 /* The other six demonstrations of 2.0 use the AI and 3D engines. They come back together with those tools. */
 
-export function LiveTools() {
+interface LiveToolsProps {
+  /** Runs what a visitor asked for, or asks them for an account first. */
+  members(go: () => void): void;
+}
+
+export function LiveTools({ members }: LiveToolsProps) {
   const [at, setAt] = useState(0);
   const [own, setOwn] = useState<Subject | null>(null);
   const [seen, setSeen] = useState(false);
@@ -93,9 +98,11 @@ export function LiveTools() {
     tabs.current[next]?.focus();
   };
   const choose = () =>
-    pickFiles('file', ([id]) => {
-      fromLibrary(id).then(setOwn, (e: unknown) => notify(getItem(id)?.err || explain(e), { bad: true }));
-    });
+    members(() =>
+      pickFiles('file', ([id]) => {
+        fromLibrary(id).then(setOwn, (e: unknown) => notify(getItem(id)?.err || explain(e), { bad: true }));
+      }),
+    );
   const { Demo, id } = DEMOS[at];
   return (
     <div className="bench" ref={box}>
@@ -118,13 +125,13 @@ export function LiveTools() {
         ))}
       </div>
       <div className="bstage" id="bench" role="tabpanel" aria-labelledby={`bt-${id}`}>
-        {seen ? <Demo key={id} own={own} onChoose={choose} /> : <Stage drawn={null}>{null}</Stage>}
+        {seen ? <Demo key={id} own={own} onChoose={choose} members={members} /> : <Stage drawn={null}>{null}</Stage>}
       </div>
     </div>
   );
 }
 
-interface DemoProps {
+interface DemoProps extends LiveToolsProps {
   own: Subject | null;
   onChoose(): void;
 }
@@ -160,7 +167,7 @@ function Stage({
   );
 }
 
-const Mine = ({ own, onChoose }: DemoProps) => (
+const Mine = ({ own, onChoose }: Pick<DemoProps, 'own' | 'onChoose'>) => (
   <Button onClick={onChoose}>
     <ImageIcon /> {own ? 'Change picture' : 'Use my picture'}
   </Button>
@@ -191,7 +198,7 @@ const beforeOf = (subject: Subject, last: Drawn | null): Pic =>
 
 const FILTER_CHOICES = (Object.keys(FILTERS) as FilterKey[]).map((k) => [k, FILTERS[k].label] as const);
 
-function EditDemo({ own, onChoose }: DemoProps) {
+function EditDemo({ own, onChoose, members }: DemoProps) {
   const { subject, error } = useSubject(own, 'room');
   const [tone, setTone] = useState({ exposure: 8, contrast: 10, warmth: 22 });
   const [filter, setFilter] = useState<FilterKey>('none');
@@ -234,7 +241,7 @@ function EditDemo({ own, onChoose }: DemoProps) {
       </div>
       <div className="end">
         <Mine own={own} onChoose={onChoose} />
-        <Button variant="default" disabled={!drawn} onClick={() => void save()}>
+        <Button variant="default" disabled={!drawn} onClick={() => members(() => void save())}>
           <Download /> Save it
         </Button>
       </div>
@@ -244,7 +251,7 @@ function EditDemo({ own, onChoose }: DemoProps) {
 
 type Squeezed = 'webp' | 'jpg' | 'avif';
 
-function SqueezeDemo({ own, onChoose }: DemoProps) {
+function SqueezeDemo({ own, onChoose, members }: DemoProps) {
   const { subject, error } = useSubject(own, 'headphones');
   const navigate = useNavigate();
   const [format, setFormat] = useState<Squeezed>('webp');
@@ -295,16 +302,21 @@ function SqueezeDemo({ own, onChoose }: DemoProps) {
       )}
       <div className="end">
         <Mine own={own} onChoose={onChoose} />
-        <Button disabled={!result} onClick={() => void saveFile(`${subject!.name}.${result!.format}`, result!.blob)}>
+        <Button
+          disabled={!result}
+          onClick={() => members(() => void saveFile(`${subject!.name}.${result!.format}`, result!.blob))}
+        >
           <Download /> Save it
         </Button>
         <Button
           variant="default"
-          onClick={() => {
-            queues.convert.setOptions({ format, quality });
-            if (own?.id) queues.convert.add([own.id]);
-            void navigate('/app/image-studio/convert');
-          }}
+          onClick={() =>
+            members(() => {
+              queues.convert.setOptions({ format, quality });
+              if (own?.id) queues.convert.add([own.id]);
+              void navigate('/app/image-studio/convert');
+            })
+          }
         >
           Convert many
         </Button>

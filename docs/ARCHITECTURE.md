@@ -34,11 +34,36 @@ The scheduler decides how many images run at once from the processor and a memor
 - `stores/queue.ts` is a list of images with options. The Converter uses it now, and the Compressor and Resizer will share it.
 - State objects are replaced, never changed. `lib/session.ts` relies on that: comparing objects tells it what to save.
 - Screens load when they are first opened. The home page brings no tool, codec or 3D engine with it.
-- TanStack Query holds things that have to be waited for. Today that is the comparison window. From milestone 3 it is the server.
+- TanStack Query holds things that have to be waited for: the comparison window, and lists from the server.
+
+## Accounts
+
+```
+apps/api/src
+  config/        settings, MongoDB, Redis, sending mail
+  models/        User, Session, VerificationToken, PasswordReset, Avatar
+  services/      what happens: registering, codes, signing in, sessions, emails
+  controllers/   reads a request, asks a service, answers
+  middleware/    who is asking, which role, where from, how often
+  emails/        the three letters
+  web.ts         hands out the app, and version 2.0
+```
+
+- **Who owns what.** `authenticate` puts the signed-in person in `res.locals.auth`. Every function that touches someone's data takes the owner from there. None of them accepts an owner from a request, and a body with a field like `ownerId` is refused. Projects and files will follow the same rule.
+- **Sessions** are random tokens in a cookie that scripts cannot read. The database holds only a keyed hash. The token changes while it is used, every hour or every day, and the previous one works for one more minute. A session lasts 12 hours without use, or 30 days with "Remember me".
+- **Codes** are stored as a keyed hash, so a copy of the database is not enough to try them all. A code works only in the browser that asked for it. That is what stops someone from registering a stranger's address and waiting for the stranger to confirm it.
+- **Passwords** use Argon2id. An unknown address takes as long to refuse as a wrong password.
+- **The app** asks `GET /auth/session` when it starts, when the tab comes back into view, and every five minutes. Losing the connection signs nobody out, because the tools work without the server.
+
+### What the lock covers
+
+`web.ts` sends visitors from `/app` and `/v2/` to the sign-in page, and refuses the files of the workspace screens and of version 2.0. The image engine itself is public, because the demos on the home page use it. Images are processed in the browser, so the server protects accounts, their data and the way in. It cannot stop someone who copies the source code from this repository.
 
 ## Data in the browser
 
-A Dexie database called `pixelvolt-3` with four tables: `images`, `jobs`, `blobs`, `meta`. Every id is a UUID, so the same ids can be used on the server later. Version 2.0 keeps its work in a database called `pixelvolt`. This version never opens it, and a test checks that.
+Each account has its own Dexie database, `pixelvolt-3-` and the account's id, so people who share a browser do not see each other's images. It has four tables: `images`, `jobs`, `blobs`, `meta`. Every id is a UUID, so the same ids can be used on the server later. Version 2.0 keeps its work in a database called `pixelvolt`. This version never opens it, and a test checks that. On the server's address, 2.0 gets a database for each account too: `web.ts` loads a small script before it that puts the account in front of every name.
+
+Settings and presets are kept with the account. `stores/settings-sync.ts` sends each change by itself and remembers what the server has not been told yet, so closing the page or losing the connection loses nothing. How many images run at once, and whether the menu is folded, stay with the device.
 
 Only one tab keeps the workspace. A second tab says so.
 
