@@ -22,6 +22,11 @@ const loadScript = src => scripts[src] ??= new Promise((ok, no) => {
   s.onload = ok; s.onerror = () => { delete scripts[src]; s.remove(); no(new Known('Part of the app could not be loaded. Check that the vendor folder is next to index.html, then retry.')); };
   document.head.append(s);
 });
+// Large files arrive as text. The browser turns them into bytes far faster than a loop on the page can.
+async function bytesOf(s) {
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s);
+  try { return new Uint8Array(await (await fetch('data:application/octet-stream;base64,' + s)).arrayBuffer()); } catch { return fromB64(s); }
+}
 const fromB64 = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return a; };
 
 // The code each worker runs. LIB is the codec, W the WebAssembly bytes if it needs them.
@@ -64,36 +69,35 @@ const HANDLERS = {
     } };
   },
 };
-const workers = {};
-async function codec(name, op, args) {
+const workers = {}, codecWasm = {};
+const CODEC_LANES = { avif: 8, webp: 4, png: 4, gif: 2, tiff: 2 };
+async function codec(name, op, args, task) {
   await loadScript(`vendor/${name}.js`);
-  const wasm = name === 'avif' || name === 'webp';
-  if (wasm) await loadScript(`vendor/${name}-wasm.js`);
-  let k = workers[name];
-  if (!k) {
+  const wasm = name === 'avif' || name === 'webp', all = workers[name] ||= [];
+  if (wasm && !codecWasm[name]) { await loadScript(`vendor/${name}-wasm.js`); codecWasm[name] ||= await bytesOf(Vendor[name + 'Wasm']); }
+  let k = all.find(x => !x.calls.size);
+  if (!k && all.length < Math.min(CODEC_LANES[name], Machine.lanes())) {
     const code = `let api;const make=(${String(HANDLERS[name]).replace(/^(tiff|avif|webp)\(/, 'function(')});const LIB=(${Vendor[name]})();
       onmessage=async e=>{const {id,op,args,wasm}=e.data;try{api??=make(LIB,wasm);const r=await api[op](args);postMessage({id,r},[r.buf])}catch(x){postMessage({id,error:String(x&&x.message||x)})}}`;
     const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
-    k = workers[name] = { w: new Worker(url), calls: new Map(), n: 0 };
+    k = { w: new Worker(url), calls: new Map(), n: 0, wasm: codecWasm[name] }; all.push(k);
     k.w.onmessage = ({ data }) => { const c = k.calls.get(data.id); k.calls.delete(data.id); data.error ? c?.no(new Error(data.error)) : c?.ok(data.r); };
-    k.w.onerror = e => { e.preventDefault?.(); stopWorker(name, new Error('worker')); };
-    k.w.onmessageerror = () => stopWorker(name, new Error('worker'));
-    if (wasm) k.wasm = fromB64(Vendor[name + 'Wasm']);
+    k.w.onerror = e => { e.preventDefault?.(); dropCodec(name, k, new Error('worker stopped')); };
+    k.w.onmessageerror = () => dropCodec(name, k, new Error('worker stopped'));
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
-  clearTimeout(k.idle);
+  k ||= all.reduce((a, b) => b.calls.size < a.calls.size ? b : a);
+  clearTimeout(k.idle); if (task) task.stop = () => dropCodec(name, k);
   const p = new Promise((ok, no) => {
     const id = ++k.n; k.calls.set(id, { ok, no });
     k.w.postMessage({ id, op, args, wasm: k.wasm }, [args.buf]); k.wasm = undefined;
   });
-  const rest = () => { clearTimeout(k.idle); k.idle = setTimeout(() => { if (!k.calls.size && workers[name] === k) stopWorker(name); }, 30000); };
+  const rest = () => { clearTimeout(k.idle); k.idle = setTimeout(() => { if (!k.calls.size) dropCodec(name, k); }, 30000); };
   p.then(rest, rest);
   return p;
 }
-function stopWorker(name, err = new Stopped()) {
-  const k = workers[name]; if (!k) return;
-  k.w.terminate(); delete workers[name]; k.calls.forEach(c => c.no(err));
-}
+function dropCodec(name, k, err = new Stopped()) { k.w.terminate(); workers[name] = (workers[name] || []).filter(x => x !== k); k.calls.forEach(c => c.no(err)); k.calls.clear(); }
+function stopWorker(name, err) { for (const k of [...workers[name] || []]) dropCodec(name, k, err); }
 
 /* ---------- Identifying files by their bytes ---------- */
 async function sniff(f) {
@@ -193,7 +197,7 @@ function canvas(w, h, read) {
   c.x.imageSmoothingQuality = 'high';
   return c;
 }
-const free = c => { if (c) c.width = c.height = 0; };
+const free = c => { if (c) { if (c.close) c.close(); else c.width = c.height = 0; } };
 async function viaImg(blob, w, h) {
   const u = URL.createObjectURL(blob), im = new Image();
   try { im.src = u; await im.decode(); const c = canvas(w || im.naturalWidth, h || im.naturalHeight); c.x.drawImage(im, 0, 0, c.width, c.height); return c; }
@@ -222,12 +226,7 @@ async function decodeFile(file, kind, info = {}) {
       if (r.pages > 1) { info.note = `Page 1 only. This TIFF has ${r.pages} pages.`; info.pages = r.pages; }
       return turn(c, r.orient);
     }
-    if (kind === 'GIF' || kind === 'WebP') {
-      const b = new Uint8Array(await file.arrayBuffer()), n = kind === 'GIF' ? gifFrames(b) : webpFrames(b);
-      if (n > 1) { info.note = `First frame only. This ${kind} has ${n} frames.`; info.frames = n; }
-    }
-    if (kind === 'PNG' && /acTL/.test(String.fromCharCode(...new Uint8Array(await file.slice(0, 512).arrayBuffer())))) { info.note = 'This PNG is animated. Changes apply to its first frame only.'; info.frames = 2; }
-    if (kind === 'AVIF' && await file.slice(8, 12).text() === 'avis') { info.note = 'First frame only. This AVIF is animated.'; info.frames = 2; }
+    framesNote(Object.assign(info, { kind }), await frameCount(file, kind)); delete info.kind;
     try { return await viaImg(file); } catch (e) { if (kind !== 'HEIC' || e instanceof Known) throw e; }
     await loadScript('vendor/heic.js');
     const b = await Vendor.heic({ blob: file, type: 'bitmap' });
@@ -258,15 +257,31 @@ async function loadSource(it, original) {
 }
 
 /* ---------- First look at a new image ---------- */
-async function inspect(it) {
-  it.kind = await sniff(it.file);
+async function inspect(it, task) {
+  it.kind = await sniff(it.file); it.key ||= newId(); it.addedAt ||= Date.now();
+  if (it.file.size > LIMITS.file || !it.file.size) await decodeFile(it.file, it.kind);      // says what is wrong
+  if (ImagePool.can && FAST.has(it.kind)) {
+    const hs = await headerSize(it.file, it.kind); if (hs) { if (!hs[0] || !hs[1]) throw new Known(`This ${it.kind} could not be opened. It may be damaged or incomplete.`); guard(...hs); if (task) task.cost = Machine.cost(...hs) / 3; }
+    try { const r = await ImagePool.run('look', { key: it.key + '-0', blob: it.file, kind: it.kind }, { task }); const { thumb, frames, ...o } = r; Object.assign(it, o); framesNote(it, frames); setThumb(it, thumb); return; }
+    catch (e) { if (e instanceof Known || e instanceof Stopped) throw e; if (/TOOBIG/.test(e.message)) throw new Known(TOO_BIG); }      // the page tries once itself, and explains if it fails too
+  }
   const info = {}, c = await decodeFile(it.file, it.kind, info);
   Object.assign(it, info, { w: c.width, h: c.height });
-  measure(it, c);
+  await measure(it, c);
   cache.set(it.id, c); if (cache.size > 2) cache.delete(cache.keys().next().value);
 }
-function measure(it, c) {
-  const s = Math.min(1, 320 / Math.max(c.width, c.height)), t = scaleTo(c, Math.max(1, c.width * s), Math.max(1, c.height * s), true), d = t.x.getImageData(0, 0, t.width, t.height).data;
+const FAST = new Set(['PNG', 'JPG', 'WebP', 'AVIF', 'GIF', 'BMP']);
+function framesNote(it, n) { if (!(n > 1)) return; it.frames = n; it.note = it.kind === 'PNG' ? 'This PNG is animated. Changes apply to its first frame only.' : it.kind === 'AVIF' ? 'First frame only. This AVIF is animated.' : `First frame only. This ${it.kind} has ${n} frames.`; }
+async function frameCount(file, kind) {
+  if (kind === 'GIF' || kind === 'WebP') { const b = new Uint8Array(await file.arrayBuffer()); return kind === 'GIF' ? gifFrames(b) : webpFrames(b); }
+  if (kind === 'PNG') return /acTL/.test(String.fromCharCode(...new Uint8Array(await file.slice(0, 512).arrayBuffer()))) ? 2 : 1;
+  if (kind === 'AVIF') return await file.slice(8, 12).text() === 'avis' ? 2 : 1; return 1;
+}
+function setThumb(it, blob) { if (it.thumb.startsWith('blob:')) Links.drop(it.thumb); it.thumbBlob = blob; it.thumb = Links.make(blob); }
+async function measure(it, c) { const { t, r } = lookAt(c, it.kind, !!it.edits); Object.assign(it, r); setThumb(it, await toBlob(t, r.alpha ? 'image/png' : 'image/jpeg', .82)); free(t); }
+// A small picture, plus what the app needs to know about the image: see-through parts, flat artwork, a fingerprint for finding duplicates
+function lookAt(c, kind, edited) {
+  const r = {}, s = Math.min(1, 320 / Math.max(c.width, c.height)), t = scaleTo(c, Math.max(1, c.width * s), Math.max(1, c.height * s), true), d = t.x.getImageData(0, 0, t.width, t.height).data;
   let clear = 0, flat = 0, near = 0; const seen = new Set();
   for (let i = 0; i < d.length; i += 4) {
     if (d[i + 3] < 250) clear++;
@@ -274,13 +289,13 @@ function measure(it, c) {
     if (i && Math.abs(d[i] - d[i - 4]) + Math.abs(d[i + 1] - d[i - 3]) + Math.abs(d[i + 2] - d[i - 2]) < 3) flat++;
     near++;
   }
-  it.alpha = ALPHA_KINDS.has(it.kind) || it.edits ? clear > 0 : false;
-  it.graphic = flat / near > .72 && seen.size < 900;
-  it.thumb = t.toDataURL(it.alpha ? 'image/png' : 'image/jpeg', .82);
+  r.alpha = ALPHA_KINDS.has(kind) || edited ? clear > 0 : false;
+  r.graphic = flat / near > .72 && seen.size < 900;
   const g = canvas(9, 8, true); g.x.fillStyle = '#fff'; g.x.fillRect(0, 0, 9, 8); g.x.drawImage(t, 0, 0, 9, 8);
   const p = g.x.getImageData(0, 0, 9, 8).data, lum = i => p[i * 4] * .3 + p[i * 4 + 1] * .59 + p[i * 4 + 2] * .11;
-  it.look = []; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) it.look.push(lum(y * 9 + x) > lum(y * 9 + x + 1) ? 1 : 0);
-  it.tone = [0, 0, 0]; for (let i = 0; i < 72; i++) for (let k = 0; k < 3; k++) it.tone[k] += p[i * 4 + k] / 72;
+  r.look = []; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) r.look.push(lum(y * 9 + x) > lum(y * 9 + x + 1) ? 1 : 0);
+  r.tone = [0, 0, 0]; for (let i = 0; i < 72; i++) for (let k = 0; k < 3; k++) r.tone[k] += p[i * 4 + k] / 72;
+  return { t, r };
 }
 
 /* ---------- Resizing ---------- */
@@ -354,7 +369,7 @@ function bmp(buf, w, hh) {
 
 /* ---------- One image, start to finish ---------- */
 // o: format, quality, bg, mode, w, h, pct, fit, enlarge, maxKB, shrink, lossyPng, keepSmaller
-async function processImage(it, o, alive = () => true) {
+async function processImage(it, o, alive = () => true, task) {
   await it.ready;
   if (it.state === 'bad') throw new Known(it.err);
   const check = () => { if (!alive()) throw new Stopped(); };
@@ -362,6 +377,19 @@ async function processImage(it, o, alive = () => true) {
   const fits = !o.maxKB || it.size <= o.maxKB * 1024;
   if (untouched && sameSize && fits && !o.recompress && !o.dpi && !(o.bg && it.alpha)) return { blob: it.file, w: it.w, h: it.h, kept: true, note: `Already ${FORMATS[o.format].label}, kept as it is.` };
   check();
+  const hit = Results.get(it, o); if (hit) return hit;
+  let r = await fastProcess(it, o, { check, task }); check(); r ||= await slowProcess(it, o, check); check();
+  const max = o.maxKB * 1024 || Infinity;
+  if (untouched && sameSize && o.keepSmaller && r.blob.size >= it.size && fits) return { blob: it.file, w: it.w, h: it.h, kept: true, note: 'The original is already smaller, so it was kept.' };
+  let { blob, note } = r;
+  if (blob.size > max) note = `Could not get under ${size(max)}. This is the smallest version made.`; else if (note === 'QUALITY') note = `Quality lowered to ${r.q} to fit ${size(max)}.`; else if (note === 'SMALLER') note = `Made smaller, to ${r.w} × ${r.h}, to fit ${size(max)}.`;
+  if (!note && it.note && it.kind !== 'SVG') note = it.note;
+  if (o.dpi) blob = await setDpi(blob, o.format, o.dpi);
+  if (it.alpha && !FORMATS[o.format].alpha) note = (note ? note + ' ' : '') + `${FORMATS[o.format].label} has no transparency, so clear areas were filled.`;
+  return Results.put(it, o, { blob, w: r.w, h: r.h, q: r.q, note });
+}
+// The same steps on the page. Used for SVG, HEIC and TIFF, and when a browser has no worker canvas.
+async function slowProcess(it, o, check) {
   const src = await loadSource(it); check();
   let c = resized(src, o), q = o.quality, blob = await encode(c, o.format, q, o), note = '';
   check();
@@ -373,20 +401,15 @@ async function processImage(it, o, alive = () => true) {
         const m = lo + hi >> 1, b = await encode(c, o.format, m, o); check();
         if (b.size <= max) { best = { b, m }; lo = m + 1; } else { hi = m - 1; if (b.size < blob.size) blob = b; }
       }
-      if (best) { blob = best.b; q = best.m; note = `Quality lowered to ${q} to fit ${size(max)}.`; break; }
+      if (best) { blob = best.b; q = best.m; note = 'QUALITY'; break; }
     }
     if (!o.shrink || Math.max(c.width, c.height) < 64) break;
     const k = clamp(Math.sqrt(max / blob.size) * .97, .3, .9), n = scaleTo(c, c.width * k, c.height * k);
     if (c !== src) free(c);
     c = n; blob = await encode(c, o.format, q, o); check();
-    note = `Made smaller, to ${c.width} × ${c.height}, to fit ${size(max)}.`;
+    note = 'SMALLER';
   }
   const w = c.width, hh = c.height;
   if (c !== src) free(c);
-  if (blob.size > max) note = `Could not get under ${size(max)}. This is the smallest version made.`;
-  if (untouched && sameSize && o.keepSmaller && blob.size >= it.size && fits) return { blob: it.file, w: it.w, h: it.h, kept: true, note: 'The original is already smaller, so it was kept.' };
-  if (!note && it.note && it.kind !== 'SVG') note = it.note;
-  if (o.dpi) blob = await setDpi(blob, o.format, o.dpi);
-  if (it.alpha && !FORMATS[o.format].alpha) note = (note ? note + ' ' : '') + `${FORMATS[o.format].label} has no transparency, so clear areas were filled.`;
   return { blob, w, h: hh, q, note };
 }

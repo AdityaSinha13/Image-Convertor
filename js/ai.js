@@ -8,23 +8,28 @@ const MODELS = {
   'select-image': { name: 'MobileSAM image encoder', mb: 16.5, mem: '900 MB', files: ['select-image'] },
   'select-click': { name: 'MobileSAM click decoder', mb: 8.4, mem: '300 MB', files: ['select-click'] },
 };
+// Several threads need an isolated page, which the offline helper (sw.js) provides on a website. Elsewhere the model uses one.
 const AI = {
-  pools: {},
+  pools: {}, stats: {},
+  get threads() { return globalThis.crossOriginIsolated && !AI.oneThread ? clamp(Machine.cores, 1, 4) : 1; },
+  note(name, k, v) { const s = AI.stats[name] ||= { loadMs: 0, runMs: 0, runs: 0, threads: 1 }; if (k === 'run') { s.runs++; s.runMs = v; } else s[k] = v; emit('ai', name); },
   pool(name, want, tick) {
     const p = AI.pools[name] ||= { workers: [] }, m = MODELS[name], text = `Loading the ${m.name} model, ${m.mb} MB`; clearTimeout(p.idle);
-    p.load ||= (async () => {   // shared by everyone who asks while it is loading
+    p.load ||= (async () => {
+      const t0 = performance.now();   // shared by everyone who asks while it is loading
       let step = 0; const steps = m.files.length + 1, say1 = () => p.tell?.(text, step / steps); await loadScript('vendor/ai-runtime.js'); step++; say1();
       for (const f of m.files) { await loadScript(`vendor/ai-${f}.js`); step++; say1(); }
-      p.bytes = fromB64(m.files.map(f => Models[f]).join('')); for (const f of m.files) { delete Models[f]; delete scripts[`vendor/ai-${f}.js`]; }
-      if (!AI.wasm) { AI.wasm = fromB64(Vendor.ortWasm); Vendor.ortWasm = ''; }
+      p.bytes = await bytesOf(m.files.map(f => Models[f]).join('')); for (const f of m.files) { delete Models[f]; delete scripts[`vendor/ai-${f}.js`]; }
+      if (!AI.wasm) { const w = await bytesOf(Vendor.ortWasm); if (!AI.wasm) { AI.wasm = w; Vendor.ortWasm = ''; } }
+      p.fetchMs = performance.now() - t0;
     })();
     if (tick && !p.bytes) { p.tell = tick; tick(text, 0); }
     // one worker starts at a time, and callers queue behind each other
     const turn = (p.turn || Promise.resolve()).then(async () => {
       await p.load;
       while (p.workers.length < want) {
-        if (p.dead) throw new Stopped(); tick?.('Starting the model'); let w;
-        try { w = await AI.start(p.bytes); } catch { if (p.workers.length) break; throw new Known('The model could not start here. This device may be low on memory. Close other tabs and try again.'); }
+        if (p.dead) throw new Stopped(); tick?.('Starting the model'); let w; const t1 = performance.now(), th = name === 'restore' ? 1 : AI.threads;      // tiles are shared between workers instead
+        try { w = await AI.start(p.bytes, th); if (!p.workers.length) { AI.note(name, 'loadMs', p.fetchMs + performance.now() - t1); AI.note(name, 'threads', w.threads); } } catch { if (p.workers.length) break; throw new Known('The model could not start here. This device may be low on memory. Close other tabs and try again.'); }
         if (p.dead) { w.w.terminate(); throw new Stopped(); } p.workers.push(w);
       }
       clearTimeout(p.idle); p.idle = setTimeout(() => { if (p.workers.every(w => !w.busy)) AI.stop(name); }, 180000); return p;
@@ -32,20 +37,28 @@ const AI = {
     p.turn = turn.catch(() => {}); turn.catch(e => { if (!(e instanceof Stopped) && AI.pools[name] === p && !p.workers.length) delete AI.pools[name]; });
     return turn;
   },
-  start(bytes) {
-    AI.url ??= URL.createObjectURL(new Blob([`const ort=(${Vendor.ort})();let s;ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;ort.env.logLevel='error';
-      onmessage=async({data:{id,wasm,model,feeds}})=>{try{if(model){ort.env.wasm.wasmBinary=wasm;s=await ort.InferenceSession.create(model,{executionProviders:['wasm'],graphOptimizationLevel:'all'});postMessage({id});return}
+  async start(bytes, threads = 1) {
+    if (threads > 1) try { return await AI.spawn(bytes, threads); } catch { AI.oneThread = true; }       // no threads here after all
+    return AI.spawn(bytes, 1);
+  },
+  spawn(bytes, threads) {
+    AI.url ??= URL.createObjectURL(new Blob([`const ort=(${Vendor.ort})();let s;ort.env.wasm.proxy=false;ort.env.logLevel='error';
+      onmessage=async({data:{id,wasm,model,feeds,threads,glue}})=>{try{if(model){ort.env.wasm.numThreads=threads;if(threads>1)ort.env.wasm.wasmPaths={mjs:glue};ort.env.wasm.wasmBinary=wasm;s=await ort.InferenceSession.create(model,{executionProviders:['wasm'],graphOptimizationLevel:'all'});postMessage({id});return}
       const f={};for(const [k,d,dims] of feeds)f[k]=new ort.Tensor('float32',d,dims);const r=await s.run(f),o={},t=[];for(const k in r){o[k]={data:r[k].data,dims:r[k].dims};t.push(r[k].data.buffer)}postMessage({id,r:o},t)}catch(e){postMessage({id,error:String(e&&e.message||e)})}}`], { type: 'text/javascript' }));
-    const w = { w: new Worker(AI.url), calls: new Map(), n: 0, busy: 0 };
+    const w = { w: new Worker(AI.url), calls: new Map(), n: 0, busy: 0, threads };
     w.w.onmessage = ({ data }) => { const c = w.calls.get(data.id); w.calls.delete(data.id); data.error ? c?.no(new Error(data.error)) : c?.ok(data.r); };
     w.w.onerror = e => { e.preventDefault?.(); w.calls.forEach(c => c.no(new Error('worker'))); w.calls.clear(); };
     w.send = (msg, move) => new Promise((ok, no) => { const id = ++w.n; w.calls.set(id, { ok, no }); w.w.postMessage({ id, ...msg }, move || []); });
-    return w.send({ wasm: AI.wasm.slice(), model: bytes.slice() }).then(() => w, e => { w.w.terminate(); throw e; });
+    const wasm = AI.wasm.slice(), model = bytes.slice(); return w.send({ wasm, model, threads, glue: threads > 1 ? new URL('vendor/ai-threads.js', document.baseURI).href : '' }, [wasm.buffer, model.buffer]).then(() => w, e => { w.w.terminate(); throw e; });
   },
   stop(name) { const p = AI.pools[name]; if (!p) return; p.dead = true; clearTimeout(p.idle); p.workers.forEach(w => { w.w.terminate(); w.calls.forEach(c => c.no(new Stopped())); }); delete AI.pools[name]; },
-  async run(name, feeds, tick) { const p = await AI.pool(name, 1, tick); const w = p.workers.reduce((a, b) => b.busy < a.busy ? b : a); w.busy++; try { return await w.send({ feeds }, feeds.map(f => f[1].buffer)); } finally { w.busy--; } },
+  async run(name, feeds, tick) { const p = await AI.pool(name, 1, tick); const w = p.workers.reduce((a, b) => b.busy < a.busy ? b : a); w.busy++; const t = performance.now(); try { const r = await w.send({ feeds }, feeds.map(f => f[1].buffer)); AI.note(name, 'run', performance.now() - t); return r; } finally { w.busy--; } },
 };
-const lanes = () => clamp(Math.floor(((navigator.hardwareConcurrency || 2) - 1) / 1), 1, Math.min(4, Math.floor((navigator.deviceMemory || 4) / 2)));
+// Every model run is a task, so it shows in the performance monitor and never competes with a second one by accident
+const aiTask = (type, par, fn) => Scheduler.add({ type, label: 'AI', group: 'ai', lane: 'ai', par, run: fn }).done;
+// Upscaling leaves the page idle, so small processors use every core and larger ones keep one free
+const lanes = () => clamp(Machine.cores > 4 ? Machine.cores - 1 : Machine.cores, 1, Math.min(4, Math.floor((navigator.deviceMemory || 4) / 2)));
+const secs = ms => ms < 950 ? `${Math.max(.1, ms / 1000).toFixed(1)} s` : `${ms < 1e4 ? (ms / 1000).toFixed(1) : Math.round(ms / 1000)} s`, long = s => s > 90 ? `${Math.round(s / 60)} minutes` : `${Math.max(1, Math.round(s))} seconds`;
 
 // Pixels as a planar, normalised tensor
 function planar(c, mean, sd, W = c.width, H = c.height) {
@@ -76,14 +89,18 @@ function refineMask(mask, mw, mh, src, fine) {
   const o = canvas(w, h); o.x.putImageData(new ImageData(md, w, h), 0, 0); free(m); free(big);
   return o;                                    // a canvas whose alpha is the mask
 }
-async function aiCut(src, { model = 'cut-small', fine = 1 } = {}, tick) {
+const cutLanes = m => AI.threads > 1 || m !== 'cut-small' ? 1 : Math.min(2, lanes());      // two photos side by side when the model has one thread each
+const aiCut = (src, o, tick) => aiTask('ai-background', cutLanes(o?.model || 'cut-small'), () => cutNow(src, o, tick));
+async function cutNow(src, { model = 'cut-small', fine = 1 } = {}, tick) {
   const c = onGrey(src, 320, 320), t = planar(c, [123.675, 116.28, 103.53], [58.395, 57.12, 57.375]); free(c);
-  await AI.pool(model, 1, tick); tick?.('Finding the subject');
+  await AI.pool(model, Math.min(cutLanes(model), 1 + (AI.pools[model]?.workers.every(w => w.busy) || 0)), tick); tick?.('Finding the subject');
   const r = await AI.run(model, [['input.1', t, [1, 3, 320, 320]]]), y = Object.values(r)[0].data; let lo = Infinity, hi = -Infinity;
   for (let i = 0; i < 102400; i++) { if (y[i] < lo) lo = y[i]; if (y[i] > hi) hi = y[i]; }
   if (hi < .15) throw new Known('The model found no clear subject in this image. Try selecting it by click instead.');
   const m = new Float32Array(102400); for (let i = 0; i < m.length; i++) m[i] = (y[i] - lo) / (hi - lo);
-  return refineMask(m, 320, 320, src, fine);
+  if (!ImagePool.can) return refineMask(m, 320, 320, src, fine);
+  const k = Math.min(1, 1400 / Math.max(src.width, src.height)), s = scaleTo(src, Math.max(1, Math.round(src.width * k)), Math.max(1, Math.round(src.height * k))), bmp = await createImageBitmap(s); if (s !== src) free(s);
+  return (await ImagePool.run('refine', { mask: m, mw: 320, mh: 320, bmp, fine }, { move: [bmp, m.buffer] })).bmp;
 }
 function applyMask(src, mask, invert) {
   const c = canvas(src.width, src.height); c.x.drawImage(src, 0, 0); c.x.globalCompositeOperation = invert ? 'destination-out' : 'destination-in'; c.x.drawImage(mask, 0, 0, c.width, c.height); c.x.globalCompositeOperation = 'source-over'; return c;
@@ -97,9 +114,11 @@ function softShadow(src, mask) {
   s.x.putImageData(d, 0, 0); free(m); return s;
 }
 
+const TILE = 240;      // larger tiles repeat fewer edge pixels; much larger ones only cost memory
 /* Upscaling and restoring work on small tiles, shared between workers. d: 1 cleans noise strongly, 0 keeps texture */
-async function aiRestore(src, scale, clean, tick, alive = () => true) {
-  const W = src.width, H = src.height, T = 160, P = 10, tiles = []; guard(W * scale, H * scale);
+const aiRestore = (src, scale, clean, tick, alive) => aiTask('ai-restore', 1, () => restoreNow(src, scale, clean, tick, alive));
+async function restoreNow(src, scale, clean, tick, alive = () => true) {
+  const W = src.width, H = src.height, T = TILE, P = 10, tiles = []; guard(W * scale, H * scale);
   const out = canvas(W * scale, H * scale), flat = canvas(W, H, true); flat.x.fillStyle = '#fff'; flat.x.fillRect(0, 0, W, H); flat.x.drawImage(src, 0, 0);
   for (let y = 0; y < H; y += T) for (let x = 0; x < W; x += T) tiles.push([x, y]);
   const n = Math.min(lanes(), tiles.length), pool = await AI.pool('restore', n, tick); let done = 0, i = 0; const t0 = performance.now();
@@ -117,11 +136,13 @@ async function aiRestore(src, scale, clean, tick, alive = () => true) {
       done++; const left = (performance.now() - t0) / done * (tiles.length - done) / 1000; tick?.(`Tile ${done} of ${tiles.length}${done > 1 && left > 4 ? `, about ${left > 90 ? Math.round(left / 60) + ' min' : Math.round(left) + ' s'} left` : ''}`, done / tiles.length);
     }
   }));
+  AI.note('restore', 'run', performance.now() - t0); AI.note('restore', 'tileMs', (performance.now() - t0) * n / tiles.length);
   free(flat); out.x.globalCompositeOperation = 'destination-in'; out.x.drawImage(src, 0, 0, out.width, out.height); out.x.globalCompositeOperation = 'source-over';   // keeps transparency
   return out;
 }
 /* Click to select */
-async function aiEmbed(src, tick) {
+const aiEmbed = (src, tick) => aiTask('ai-select', 1, () => embedNow(src, tick));
+async function embedNow(src, tick) {
   const k = 1024 / Math.max(src.width, src.height), w = Math.round(src.width * k), h = Math.round(src.height * k), c = onGrey(src, w, h), t = planar(c, [123.675, 116.28, 103.53], [58.395, 57.12, 57.375], 1024, 1024); free(c);
   await AI.pool('select-image', 1, tick); tick?.('Studying the image. This happens once for each image'); const r = await AI.run('select-image', [['x', t, [1, 3, 1024, 1024]]]); return { emb: r.emb.data, k, w, h };
 }
@@ -133,7 +154,7 @@ async function aiPick(e, points, tick) {
 }
 
 /* ---------- Screens ---------- */
-const aiNote = (...names) => h('details.more', null, h('summary', null, 'About this model'), h('div', null, names.map(n => h('p.hint', null, `${MODELS[n].name}: ${MODELS[n].mb} MB, uses about ${MODELS[n].mem} of memory while working.`)), h('p.hint', null, 'It runs on this device’s processor. Your image is not sent anywhere.')));
+const aiNote = (...names) => h('details.more', null, h('summary', null, 'About this model'), h('div', null, names.map(n => h('p.hint', null, `${MODELS[n].name}: ${MODELS[n].mb} MB, uses about ${MODELS[n].mem} of memory while working.${AI.stats[n]?.runs ? ` Last time here: ${secs(AI.stats[n].loadMs)} to load, ${secs(AI.stats[n].runMs)} to run${AI.stats[n].threads > 1 ? ` on ${AI.stats[n].threads} threads` : ''}.` : ''}`)), h('p.hint', null, 'It runs on this device’s processor, not its graphics card. Your image is not sent anywhere.')));
 function busyBox(stage, cancel) {
   const t = h('b'), p = h('progress', { max: 1, 'aria-label': 'Progress' }), box = h('div.aibusy', { role: 'status' }, icon('spin'), t, p, cancel && btn('Cancel', 'x', cancel)); stage.append(box);
   return { tick(text, v) { t.textContent = text; if (v == null) p.removeAttribute('value'); else p.value = v; }, end() { box.remove(); } };
@@ -204,13 +225,13 @@ views['ai-select'] = root => singleTool(root, 'Drop an image to select an object
 const restoreView = up => root => singleTool(root, up ? 'Drop an image to enlarge it' : 'Drop an image to clean it up', up ? 'A super-resolution network adds plausible detail as it enlarges.' : 'Reduces noise, JPG blocks and softness while keeping the same size.', ({ it, src, stage, bar, panel }) => {
   const S = { ready: false, scale: aiMem.scale, clean: up ? 50 : 80, cap: 1.2 }; let out = null, dead = false, run = 0; const mp = src.width * src.height / 1e6;
   const show2 = () => { fill(stage, out ? zoomBox(compareView(scaleTo(src, out.width, out.height), copyCanvas(out), 'Before', 'After')) : (() => { const k = Math.min(1, 1400 / Math.max(src.width, src.height)), v = scaleTo(src, src.width * k, src.height * k); v.setAttribute('aria-hidden', 'true'); return h('div.fit', { style: `--ar:${v.width / v.height};--w:${Math.max(320, v.width)}px` }, v); })()); };
-  const inputMp = () => up ? mp : Math.min(mp, S.cap), tiles = () => Math.ceil(inputMp() * 1e6 / 25600), tooBig = () => up && (mp * S.scale ** 2 * 1e6 > Math.min(LIMITS.pixels, 1e8) || mp > 6);
+  const inputMp = () => up ? mp : Math.min(mp, S.cap), tiles = () => Math.ceil(inputMp() * 1e6 / TILE ** 2), tooBig = () => up && (mp * S.scale ** 2 * 1e6 > Math.min(LIMITS.pixels, 1e8) || mp > 6);
   const draw = () => {
     fill(bar, h('p.sizeinfo', null, `${src.width} × ${src.height}${out ? ` to ${out.width} × ${out.height}` : ''}`));
     fill(panel, h('div.opts', null, up && h('div.field', null, h('span.lab', null, 'Enlarge'), segments('au-s', 'Enlarge', [['2', '2 times'], ['4', '4 times']], String(S.scale), v => { S.scale = aiMem.scale = +v; draw(); }), h('p.hint', null, `Result: ${src.width * S.scale} × ${src.height * S.scale}`)),
       slider('au-c', 'Noise removal', 0, 100, S.clean, null, v => { S.clean = v; }, v => v < 25 ? 'Light' : v < 70 ? 'Medium' : 'Strong'),
       !up && mp > .5 && field('Working size', select('au-w', [['0.5', 'Quick'], ['1.2', 'Balanced'], ['3', 'Detailed'], ['12', 'Full size, slowest']], String(S.cap), v => { S.cap = +v; draw(); }), 'Large photos are cleaned at a smaller size, then returned to full size.'),
-      tooBig() ? h('p.note', null, mp > 6 ? 'This image is already large. Enlarging is for images up to 6 megapixels.' : 'The result would be too large for a browser. Choose 2 times.') : h('p.hint', null, `${many(tiles(), 'tile')} of work. Expect roughly ${tiles() * 1.5 / lanes() > 90 ? Math.round(tiles() * 1.5 / lanes() / 60) + ' minutes' : Math.max(3, Math.round(tiles() * 1.5 / lanes())) + ' seconds'}, depending on this device.`),
+      tooBig() ? h('p.note', null, mp > 6 ? 'This image is already large. Enlarging is for images up to 6 megapixels.' : 'The result would be too large for a browser. Choose 2 times.') : h('p.hint', null, `${many(tiles(), 'tile')} of work. ${AI.stats.restore?.tileMs ? `At the speed of the last run, about ${long(tiles() * AI.stats.restore.tileMs / lanes() / 1000)}.` : tiles() > 12 ? 'This can take minutes on a slower device. The time left shows once it starts.' : 'The time left shows once it starts.'}`),
       btn(out ? 'Run again' : up ? 'Enlarge' : 'Clean up', 'spark', go, out ? '' : 'pri', { id: 'ai-go', disabled: tooBig() }), h('p.note', null, up ? 'The added detail is a best guess, not recovered fact. Check text, faces and product markings before you use it.' : 'Fine texture can look smoother. Check text and faces before you use it.'), aiNote('restore')), saveRow(S, it.name + (up ? `-${S.scale}x` : '-clean'), () => copyCanvas(out)));
   };
   async function go() {

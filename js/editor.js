@@ -11,7 +11,7 @@ function setEdits(it, e) {   // stores edits on the image, refreshes its thumbna
 }
 const refreshItem = it => { clearTimeout(it.tick); it.tick = setTimeout(async () => {
   try {
-    const src = await decode(it), c = it.edits ? renderEdits(src, it.edits, 640) : src; measure(it, c);
+    const src = await decode(it), c = it.edits ? renderEdits(src, it.edits, 640) : src; await measure(it, c);
     [it.w, it.h] = it.edits ? finalSize(src.width, src.height, it.edits) : [src.width, src.height];
     if (c !== src) free(c); emit('item', it); for (const k in queues) if (queues[k].has(it)) emit('queue', k);
   } catch { /* the editor shows the problem */ }
@@ -198,7 +198,7 @@ views.edit = root => {
   function drawPanel() { if (src) fill(panel, panels[memory.tab]()); }
   async function chooseLogo() {
     pickFiles(false, async list => {
-      const x = list[0]; try { await x.ready; const c = await loadSource(x), k = Math.min(1, 1600 / Math.max(c.width, c.height)), key = 'logo' + x.id; logos.set(key, scaleTo(c, c.width * k, c.height * k)); E.mark = { ...E.mark, logo: key }; commit(); draw(); drawPanel(); } catch (e) { toast(explain(e)); }
+      const x = list[0]; try { await x.ready; const c = await loadSource(x), k = Math.min(1, 1600 / Math.max(c.width, c.height)), key = 'logo' + newId(); logos.set(key, scaleTo(c, c.width * k, c.height * k)); E.mark = { ...E.mark, logo: key }; commit(); draw(); drawPanel(); } catch (e) { toast(explain(e)); }
     });
   }
   function copyTo(list, change, what) {

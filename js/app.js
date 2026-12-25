@@ -8,8 +8,8 @@ const NAV_GROUPS = [
   ['AI Lab', [['ai-cut', 'Background removal', 'spark', '5', 'A neural network finds the subject'], ['ai-select', 'Object selection', 'click', '', 'Click an object to cut it out'], ['ai-upscale', 'Upscaling', 'upscale', '', 'Enlarge 2 or 4 times with added detail'], ['ai-enhance', 'Enhance', 'light', '', 'Reduce noise and compression marks']]],
   ['3D Studio', [['3d', 'Scene editor', 'cube', '6', 'Shapes, materials, light, water, particles, animation'], ['mockups', 'Product mockups', 'box3', '', 'Put your product picture in a lit 3D scene']]],
   ['Automation Lab', [['workflows', 'Workflows', 'flow', '7', 'Chain steps and run them on many images'], ['workspace', 'Batch workspace', 'batch', '8', 'Sort, select and export everything you have open'], ['presets', 'Export presets', 'save', '', 'Sizes and formats you use again and again']]],
-  ['Projects & Assets', [['projects', 'Projects', 'board', '9', 'Saved designs and 3D scenes'], ['library', 'Library', 'lib', '', 'Your palettes, materials, templates and workflows']]],
-  ['', [['app-settings', 'Settings', 'set', ',']]],
+  ['Projects & Assets', [['projects', 'Projects', 'board', '9', 'Saved designs and 3D scenes'], ['assets', 'Assets', 'image', '', 'Files you keep, with folders, tags and search'], ['library', 'Library', 'lib', '', 'Your palettes, materials, templates and workflows'], ['storage', 'Storage', 'db', '', 'Backups, space used and clean-up']]],
+  ['', [['performance', 'Performance', 'pulse', ''], ['app-settings', 'Settings', 'set', ',']]],
 ];
 const NAV = NAV_GROUPS.flatMap(g => g[1]);
 const GROUP_ICON = { 'Image Studio': 'image', 'Creative Studio': 'palette', 'AI Lab': 'spark', '3D Studio': 'cube', 'Automation Lab': 'flow', 'Projects & Assets': 'board' };
@@ -21,7 +21,7 @@ views.dashboard = root => {
   root.append(top, proj, work, tools);
   fill(top, h('div.card.dropcard', null, dropZone('Drop your images here', 'Drag, paste or browse. They open in your workspace, ready for any tool.')),
     h('div.card.quick', null, h('h2', null, 'Start something'), h('ul', null, [['design', 'layers', 'New design', 'Layers, text and pictures', () => newProject('design')], ['3d', 'cube', 'New 3D scene', 'Shapes, light, water, particles', () => newProject('scene')], ['m', 'box3', 'Product mockup', 'Your picture on a lit stage', () => show('mockups')], ['e', 'shop', 'Product batch', 'Same layout for every photo', () => show('ecommerce')], ['c', 'spark', 'Remove a background', 'With an on-device AI model', () => show('ai-cut')], ['w', 'flow', 'Build a workflow', 'Repeatable steps for many images', () => show('workflows')]].map(([k, ic, n, d, f]) => h('li', null, h('button', { type: 'button', id: 'go-' + k, onclick: f }, icon(ic), h('b', null, n), h('span', null, d)))))));
-  DB.all('projects').then(p => { if (!root.isConnected || !p.length) return; proj.hidden = false; fill(proj, h('div.lhead', null, h('h2', null, 'Recent projects'), h('span.grow'), btn('All projects', 'clock', () => show('projects'))), h('div.projgrid.few', null, p.sort((a, b) => b.updated - a.updated).slice(0, 5).map(q => h('article.proj', null, h('button.pthumb', { type: 'button', 'aria-label': 'Open ' + q.name, onclick: () => Projects.open(q.id) }, q.thumb ? h('img', { src: q.thumb, alt: '' }) : icon(KINDS[q.kind][2])), h('div', null, h('b', null, q.name), h('span', null, ago(q.updated))))))); }).catch(() => {});
+  Projects.list().then(p => { if (!root.isConnected || !p.length) return; proj.hidden = false; fill(proj, h('div.lhead', null, h('h2', null, 'Recent projects'), h('span.grow'), btn('All projects', 'clock', () => show('projects'))), h('div.projgrid.few', null, p.sort((a, b) => b.updated - a.updated).slice(0, 5).map(q => h('article.proj', null, h('button.pthumb', { type: 'button', 'aria-label': 'Open ' + q.name, onclick: () => Projects.open(q.id) }, q.thumb ? h('img', { src: q.thumb, alt: '' }) : icon(KINDS[q.kind][2])), h('div', null, h('b', null, q.name), h('span', null, ago(q.updated))))))); }).catch(() => {});
   const draw = () => {
     const l = readyItems(), bad = library.items.filter(i => i.state === 'bad'), busy = library.items.filter(i => i.state === 'load').length; work.hidden = !library.items.length; if (!library.items.length) return;
     const tips = l.slice(0, 60).flatMap(i => advise(i).slice(0, 2).map(a => ({ ...a, who: short(itemName(i), 26) + ':' }))).slice(0, 5);
@@ -30,7 +30,7 @@ views.dashboard = root => {
       bad.length > 0 && h('p.badtxt', null, `${many(bad.length, 'file')} could not be opened. See the workspace for the reasons.`),
       tips.length > 0 && [h('h2', null, 'Suggestions'), adviceList(tips)]);
   };
-  const soon = debounce(draw, 60); draw(); const offs = [on('library', soon), on('item', soon)]; return () => offs.forEach(f => f());
+  const soon = calmly(draw, () => library.items.length); draw(); const offs = [on('library', soon), on('item', soon)]; return () => offs.forEach(f => f());
 };
 
 /* ---------- Workspace ---------- */
@@ -59,7 +59,7 @@ views.workspace = root => {
     fill(sel, h('label.all', null, c, p.length ? `${p.length} selected` : `Select all ${l.length}`), !p.length && h('span', null, size(l.reduce((s, i) => s + i.size, 0))), h('span.grow'),
       p.length > 0 && [good.length > 0 && [select('w-ex', [['', 'Export with a preset'], ...settings.presets.map(x => [x.id, x.name])], '', v => { const x = settings.presets.find(y => y.id === v); if (x) sendTo('convert', good, presetOptions(x), true); }),
         select('w-to', [['', 'Send to'], ['convert', 'Converter'], ['compress', 'Compressor'], ['resize', 'Resizer'], ['merge', 'Merge']], '', v => { if (v === 'merge') { um.tab = 'merge'; um.picked = good.map(i => i.id); show('utilities'); } else if (v) sendTo(v, good, null, false); })],
-        btn('Remove', 'x', () => { removeItems(p); p.forEach(i => ws.sel.delete(i.id)); draw(); }, '', { id: 'w-del' }), h('button.link', { type: 'button', id: 'w-none', onclick: () => { ws.sel.clear(); draw(); } }, 'Clear selection')]);
+        good.length > 0 && btn('Save to Assets', 'save', () => saveAssets(good.map(i => i.file)), '', { id: 'w-as' }), btn('Remove', 'x', () => { removeItems(p); p.forEach(i => ws.sel.delete(i.id)); draw(); }, '', { id: 'w-del' }), h('button.link', { type: 'button', id: 'w-none', onclick: () => { ws.sel.clear(); draw(); } }, 'Clear selection')]);
     $('w-ex')?.setAttribute('aria-label', 'Export with a preset'); $('w-to')?.setAttribute('aria-label', 'Send to');
   }
   function tile(it) {
@@ -94,7 +94,7 @@ views.workspace = root => {
     else if ((e.key === 'Delete' || e.key === 'Backspace') && ws.sel.size) { e.preventDefault(); const p = picked(); ws.sel.clear(); removeItems(p); } else if (e.key === 'Escape' && ws.sel.size) { ws.sel.clear(); draw(); } else if (e.key === '/' && settings.keys) { e.preventDefault(); search.focus(); }
   };
   addEventListener('keydown', keys); drawBar(); draw();
-  const soon = perFrame(() => { if (root.isConnected) { if (document.activeElement !== search) drawBar(); draw(); } }), offs = [on('library', soon), on('item', soon)];
+  const soon = calmly(() => { if (root.isConnected) { if (document.activeElement !== search) drawBar(); draw(); } }, () => library.items.length), offs = [on('library', soon), on('item', soon)];
   return () => { removeEventListener('keydown', keys); offs.forEach(f => f()); };
 };
 
@@ -132,8 +132,8 @@ views['app-settings'] = root => {
       sec('', 'Behaviour', toggle('g-au', 'Convert as soon as images are added', S.auto, v => setting('auto', v), 'Applies to the Converter'), field('Save several files as', select('g-z', [['zip', 'One ZIP file'], ['files', 'Separate files']], S.saveAs, v => setting('saveAs', v)), S.saveAs === 'files' ? 'Your browser may ask for permission to save many files.' : null), toggle('g-sv', 'Download when a queue finishes', S.autoSave, v => setting('autoSave', v)))),
     h('div', null,
       sec('', 'Keyboard', toggle('g-k', 'Single-key shortcuts', S.keys, v => setting('keys', v), 'Turn off if they clash with a screen reader or voice control'), keyList()),
-      sec('privacy', 'Privacy', h('p', null, 'Everything happens on this device, including the AI models. The app has no upload step, no account and no analytics, and it never sends your images or their names anywhere.'), h('p', null, 'The converters, AI models, 3D engine and font all come with the app, so it loads nothing from other companies.'), h('p', null, 'Settings, projects and library items are saved in this browser. Images in the workspace are kept in memory only, and are gone when you close or reload the page.'), btn('Reset all settings', null, () => confirmBox('Reset all settings?', 'Theme, defaults and presets go back to how they were. Your open images stay.', 'Reset', () => { for (const k in DEFAULTS) setting(k, structuredClone(DEFAULTS[k])); draw(); }))),
-      h('p.hint.foot', null, 'Built with three.js, ONNX Runtime, U²-Net, MobileSAM, Real-ESRGAN, libheif (LGPL), libavif, libaom, libwebp, UTIF, UPNG, gifenc and pako. Icons: Lucide. Motion: GSAP. Fonts: Archivo, Geist and Helvetiker.'))));
+      sec('privacy', 'Privacy', h('p', null, 'Everything happens on this device, including the AI models. The app has no upload step, no account and no analytics, and it never sends your images or their names anywhere.'), h('p', null, 'The converters, AI models, 3D engine and font all come with the app, so it loads nothing from other companies.'), h('p', null, 'Settings, projects, assets and library items are saved in this browser. The images open in your workspace are kept here too, so they are still open next time. You can turn that off or erase them in Storage.'), btn('Open Storage', 'db', () => show('storage')), btn('Reset all settings', null, () => confirmBox('Reset all settings?', 'Theme, defaults and presets go back to how they were. Your open images stay.', 'Reset', () => { for (const k in DEFAULTS) setting(k, structuredClone(DEFAULTS[k])); draw(); }))),
+      h('p.hint.foot', null, 'Built with three.js, ONNX Runtime, U²-Net, MobileSAM, Real-ESRGAN, libheif (LGPL), libavif, libaom, libwebp, UTIF, UPNG, gifenc, pako and Dexie. Icons: Lucide. Motion: GSAP. Fonts: Archivo, Geist and Helvetiker.'))));
   };
   draw();
 };

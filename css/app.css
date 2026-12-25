@@ -313,3 +313,18 @@ dialog,.menu,#bellbox{overscroll-behavior:contain;transition:opacity var(--t2) v
 .toolsets h2{display:flex;align-items:center;gap:10px}.toolsets h2 .ic{color:var(--accent-ink)}
 .dropcard{position:relative;overflow:hidden}.dropcard::before{content:"";position:absolute;inset:auto -10% -70% -10%;height:110%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--violet) 26%,transparent),transparent);pointer-events:none}.dropcard .drop{position:relative;background:none}
 .local{margin-top:auto}
+
+/* Assets, Storage, Performance */
+.starb{color:var(--mute)}.wgrid .starb[aria-pressed=true]{opacity:1;color:var(--accent)}.starb[aria-pressed=true] svg{fill:currentColor}
+.wbar .btn[aria-pressed=true]{border-color:var(--accent);background:var(--tint);color:var(--ink)}
+.keepask{display:grid;gap:10px;justify-items:start}.assetpic{display:grid;place-items:center;height:240px;margin-bottom:12px;border-radius:12px;background:var(--stage)}.assetpic img{max-width:100%;max-height:220px;object-fit:contain}
+.big{font:600 28px/1.1 var(--display,inherit)}
+.usebar{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;background:var(--line2)}.usebar i{flex:1 1 0;min-width:3px}
+.uselist{display:grid;gap:2px}.uselist li{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;min-height:32px;font-size:14px}.uselist li i{width:12px;height:12px;border-radius:3px}.uselist b{font-weight:500;font-variant-numeric:tabular-nums}
+.ua{background:#6d4bff}.ub{background:#b3a2ff}.uc{background:#1496d6}.ud{background:#12a594}.ue{background:#e08a00}.uf{background:#d6509a}.ug{background:#8a8fa3}.uh{background:#c4453c}
+.sets section>.btn{justify-self:start}.sets .plist.big{font:inherit}.plist.big li>b,.plist.tasks li>span{font-size:14px;font-variant-numeric:tabular-nums;padding-left:12px}.plist.tasks li>div{display:grid;gap:4px;padding:8px 0}
+.checks{display:grid;gap:4px;margin:0 0 14px;padding:0;border:0}.checks legend{padding:0 0 6px;font-weight:500}.checks label{display:flex;align-items:center;gap:12px;min-height:40px}
+.tablewrap{overflow-x:auto}.tablewrap table{width:100%;border-collapse:collapse;font-size:14px}.tablewrap th,.tablewrap td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);text-align:left;font-weight:400}.tablewrap thead th{color:var(--mute);font-size:13px}.tablewrap td{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Long lists: rows that are off screen are not laid out */
+.wgrid li{content-visibility:auto;contain-intrinsic-size:auto 230px}.jobs>li{content-visibility:auto;contain-intrinsic-size:auto 76px}
+@media(max-width:430px){#title{font-size:15px}}

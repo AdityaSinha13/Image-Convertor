@@ -22,7 +22,12 @@ Plain HTML, CSS and JavaScript. There is no framework and no build step, so the 
 | `js/queue.js` | Converter, Compressor, Resizer |
 | `js/editor.js`, `js/tools.js` | Photo editor, Background, Colour picker, Metadata |
 | `js/utilities.js`, `js/extras.js` | Utilities and Colour lab |
-| `js/projects.js` | Browser database, versions, import and export, Library |
+| `js/projects.js` | Project screens, autosave, import and export, Library |
+| `js/database/` | Storage. See `DATABASE.md` |
+| `js/engine/` | Task queue and image workers. See `PERFORMANCE.md` |
+| `js/storage.js` | Assets, Storage and Performance screens |
+| `js/start.js` | Opens storage and brings back the workspace, in the right order |
+| `sw.js` | Offline copy, on websites only |
 | `js/ai.js` | Model loading, workers and the AI screens |
 | `js/design.js` | Layer editor, templates, Ecommerce |
 | `js/scene.js` | 3D engine: turns scene data into three.js objects |
@@ -43,8 +48,8 @@ Plain HTML, CSS and JavaScript. There is no framework and no build step, so the 
 - **Screens.** `views[id]` is a function that draws into a container and returns a clean-up function. Leaving 3D releases the graphics memory. Going back to the home page closes the open tool but keeps its work.
 - **Documents are plain data.** A design is a list of layers and a 3D scene is a list of nodes. Undo, versions, autosave and export all store that same data.
 - **Project files.** A `.pixelvolt.json` file holds the document and its pictures. Files are checked before they are opened, and wrong or damaged ones are refused. Files from PNG Studio Ultra are accepted.
-- **Browser storage.** Settings are stored under `pixelvolt`. The projects database keeps its original internal name, `png-studio-ultra`, so that nobody loses saved work.
-- **Workers.** Codecs and AI run in background workers, so the page stays responsive. AI models load on first use and show progress.
+- **Browser storage.** The database is called `pixelvolt`. Work from the older one, `png-studio-ultra`, is copied over on first start.
+- **Workers.** Images, codecs and AI run in background workers, so the page stays responsive. All of them go through one `Scheduler`. AI models load on first use and show progress.
 - **Rendering.** `Stage3D.still()` draws the scene at any size and moment. PNG, frames and video all use it. Particles and water depend only on time, so the same moment always gives the same picture.
 
 ## Security

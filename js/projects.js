@@ -1,77 +1,60 @@
 'use strict';
-/* Projects, versions and the reusable library, kept in this browser with IndexedDB. */
+/* Projects on screen: opening, saving, versions, import and export. Storage itself is in js/database. */
 
-const DB = {
-  mem: null, stores: ['projects', 'versions', 'kit'],
-  open() {
-    return DB.p ??= new Promise(ok => {
-      const off = () => { DB.mem = Object.fromEntries(DB.stores.map(s => [s, new Map()])); ok(null); };
-      try {
-        const r = indexedDB.open('png-studio-ultra', 1)   /* the name from before the rename, kept so that saved projects are not lost */;
-        r.onupgradeneeded = () => { for (const s of DB.stores) r.result.createObjectStore(s, { keyPath: 'id' }).createIndex('project', 'project'); };
-        r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); ok(r.result); }; r.onerror = off; r.onblocked = off;
-      } catch { off(); }
-    });
-  },
-  async tx(store, mode, fn) {
-    const d = await DB.open(); if (!d) return fn(null, DB.mem[store]);
-    return new Promise((ok, no) => { const t = d.transaction(store, mode), r = fn(t.objectStore(store)); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error?.name === 'QuotaExceededError' ? new Known('This browser has run out of space for projects. Delete or export some first.') : t.error); });
-  },
-  get: (s, id) => DB.tx(s, 'readonly', (o, m) => o ? o.get(id) : m.get(id)),
-  all: s => DB.tx(s, 'readonly', (o, m) => o ? o.getAll() : [...m.values()]),
-  put: (s, v) => DB.tx(s, 'readwrite', (o, m) => { if (o) o.put(v); else m.set(v.id, structuredClone(v)); }),
-  del: (s, id) => DB.tx(s, 'readwrite', (o, m) => { if (o) o.delete(id); else m.delete(id); }),
-};
-const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const KINDS = { design: ['Design', 'design', 'layers'], scene: ['3D scene', '3d', 'cube'] };
 
 /* An editor registers itself here: serialize() gives {data, assets, thumb}, load() restores it */
 const workspaceOf = {};
 const openProject = { design: null, scene: null };      // the project each editor has open: {id, name}
+const cardOf = p => ({ ...p, kind: p.projectType, updated: p.updatedAt, created: p.createdAt });
 const Projects = {
-  async save(kind, { name, snapshot, quiet } = {}) {
+  saving: {},
+  // Saves run one after another for each editor, so a slow one can never overwrite a newer one
+  save(kind, o = {}) { return this.saving[kind] = (this.saving[kind] || Promise.resolve()).then(() => this.saveNow(kind, o)); },
+  async saveNow(kind, { name, snapshot, quiet }) {
     const ed = workspaceOf[kind]; if (!ed) return null;
-    const cur = openProject[kind] ||= { id: newId(), name: name || `Untitled ${KINDS[kind][0].replace('Design', 'design')}`, created: Date.now() }; if (name) cur.name = name;
+    const cur = openProject[kind] ||= { id: newId(), name: name || `Untitled ${KINDS[kind][0].replace('Design', 'design')}`, created: Date.now() }; if (name) cur.name = name; cur.busy = true; emit('saving', kind);
     try {
-      const s = await ed.serialize(), now = Date.now(), p = { id: cur.id, kind, name: cur.name, created: cur.created || now, updated: now, ...s }; await DB.put('projects', p); cur.saved = now;
-      if (snapshot || now - (cur.snap || 0) > 300000) { cur.snap = now; await DB.put('versions', { id: newId(), project: cur.id, at: now, ...s }); await Projects.trim(cur.id); }
-      emit('saved', kind); if (!quiet) toast(DB.mem ? 'Saved for this visit only, because storage is blocked here. Export it to keep it.' : `Saved ${short(cur.name)}`); return p;
-    } catch (e) { emit('saved', kind); toast(explain(e)); return null; }
+      const s = await ed.serialize(), now = Date.now(), shot = snapshot || now - (cur.snap || 0) > 300000; if (shot) cur.snap = now;
+      const row = await ProjectRepo.save({ ...cur, kind }, s, { snapshot: shot }); cur.saved = row.updatedAt; cur.failed = ''; cur.dirty = false; cur.busy = false;
+      emit('saved', kind); if (!quiet) toast(Store.mem ? 'Saved for this visit only, because storage is blocked here. Export it to keep it.' : `Saved ${short(cur.name)}`); return { ...cardOf(row), ...s };
+    } catch (e) { cur.busy = false; cur.failed = explain(e); emit('saved', kind); toast(e instanceof Known ? e.message : 'This project could not be saved. Export it now so that nothing is lost.'); return null; }
   },
-  async trim(id) { const v = (await Projects.versions(id)).slice(20); for (const x of v) await DB.del('versions', x.id); },
-  versions: async id => (await DB.all('versions')).filter(v => v.project === id).sort((a, b) => b.at - a.at),
+  list: async status => { await Startup.ready; return (await ProjectRepo.list(status)).map(cardOf); },
+  versions: id => ProjectRepo.versions(id),
   async open(id, version) {
-    const p = await DB.get('projects', id); if (!p) return toast('That project is no longer here.');
-    openProject[p.kind] = { id: p.id, name: p.name, created: p.created, saved: p.updated, snap: Date.now() };
-    pending[p.kind] = version || p; show(KINDS[p.kind][1]); emit('open-' + p.kind);
+    const p = await ProjectRepo.load(id); if (!p) return toast('That project is no longer here.'); const v = version && await ProjectRepo.version(version.row), kind = p.projectType;
+    openProject[kind] = { id: p.id, name: p.name, created: p.createdAt, saved: p.updatedAt, snap: Date.now() }; const t = await Thumbs.links([p.thumbnailId]);
+    pending[kind] = v || { data: p.data, assets: p.assets, thumb: t[0] }; show(KINDS[kind][1]); emit('open-' + kind);
   },
-  async remove(p) { const v = await Projects.versions(p.id); await DB.del('projects', p.id); for (const x of v) await DB.del('versions', x.id); for (const k in openProject) if (openProject[k]?.id === p.id) openProject[k] = null; return async () => { await DB.put('projects', p); for (const x of v) await DB.put('versions', x); }; },
-  async copy(p) { await DB.put('projects', { ...p, id: newId(), name: p.name + ' copy', created: Date.now(), updated: Date.now() }); },
+  async remove(p) { await ProjectRepo.trash(p.id); for (const k in openProject) if (openProject[k]?.id === p.id) openProject[k] = null; return () => ProjectRepo.restore(p.id); },
+  copy: p => ProjectRepo.copy(p.id),
+  // A project file carries its pictures as text, because it is a single file that anyone can open
   async toFile(p) {
-    const assets = {}; for (const [k, b] of Object.entries(p.assets || {})) assets[k] = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); });
-    return new Blob([JSON.stringify({ app: 'PixelVolt', format: 1, kind: p.kind, name: p.name, thumb: p.thumb, data: p.data, assets })], { type: 'application/json' });
+    const f = p.data ? p : { ...p, ...(({ data, assets }) => ({ data, assets }))(await ProjectRepo.load(p.id)) }, assets = {}; for (const [k, b] of Object.entries(f.assets || {})) assets[k] = await blobData(b);
+    let thumb = f.thumb || ''; if (!/^data:/.test(thumb)) { const t = p.thumbnailId && await Store.get('thumbnails', p.thumbnailId); thumb = t ? await blobData(t.blob) : ''; }
+    return new Blob([JSON.stringify({ app: 'PixelVolt', format: 1, kind: p.kind, name: p.name, thumb, data: f.data, assets })], { type: 'application/json' });
   },
   async fromFile(file) {
     if (file.size > 400e6) throw new Known('That project file is too large to open.');
     let j; try { j = JSON.parse(await file.text()); } catch { throw new Known('This is not a PixelVolt project file.'); }
     if (!['PixelVolt', 'PNG Studio Ultra'].includes(j?.app) || !KINDS[j.kind] || typeof j.data !== 'object' || !j.data) throw new Known('This is not a PixelVolt project file.');
     if (j.format > 1) throw new Known('This project was made with a newer version of the app.');
-    const assets = {}; for (const [k, u] of Object.entries(j.assets || {})) { const m = /^data:([\w/+.-]*);base64,/.exec(u); if (!m) throw new Known('This project file is damaged.'); assets[k] = new Blob([fromB64(u.slice(m[0].length))], { type: m[1] }); }
-    const p = { id: newId(), kind: j.kind, name: String(j.name || 'Imported project').slice(0, 120), created: Date.now(), updated: Date.now(), thumb: /^data:image\/(png|jpeg|webp);base64,/.test(j.thumb) ? j.thumb : '', data: j.data, assets };
-    await DB.put('projects', p); return p;
+    const assets = {}; for (const [k, u] of Object.entries(j.assets || {})) { const m = /^data:([\w/+.-]*);base64,/.exec(u); if (!m) throw new Known('This project file is damaged.'); assets[k] = new Blob([await bytesOf(u.slice(m[0].length))], { type: m[1] }); }
+    const row = await ProjectRepo.save({ id: newId(), kind: j.kind, name: String(j.name || 'Imported project').slice(0, 120), created: Date.now() }, { data: j.data, assets, thumb: /^data:image\/(png|jpeg|webp);base64,/.test(j.thumb) ? j.thumb : '' }); return cardOf(row);
   },
 };
 const pending = {};      // a project waiting for its editor to open
 const autosave = { design: debounce(() => openProject.design && Projects.save('design', { quiet: true }), 1500), scene: debounce(() => openProject.scene && Projects.save('scene', { quiet: true }), 2000) };
-function touch(kind) { openProject[kind] ||= { id: newId(), name: `Untitled ${KINDS[kind][0].replace('Design', 'design')}`, created: Date.now() }; openProject[kind].dirty = true; autosave[kind](); }
+function touch(kind) { if (openProject[kind] && !openProject[kind].dirty) { openProject[kind].dirty = true; emit('saving', kind); } openProject[kind] ||= { id: newId(), name: `Untitled ${KINDS[kind][0].replace('Design', 'design')}`, created: Date.now() }; openProject[kind].dirty = true; autosave[kind](); }
 const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? many(Math.round(s / 60), 'minute') + ' ago' : s < 86400 ? many(Math.round(s / 3600), 'hour') + ' ago' : new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); };
 
 /* The strip at the top of each editor: name, save state, history, export */
 function projectBar(kind, extra = []) {
   const name = h('input.pname', { type: 'text', id: 'pb-n', 'aria-label': 'Project name', maxlength: 100, spellcheck: 'false', onchange() { const n = name.value.trim() || 'Untitled'; touch(kind); openProject[kind].name = n; Projects.save(kind, { quiet: true }); } }), st = h('span.pstate');
-  const draw = () => { const p = openProject[kind]; if (document.activeElement !== name) name.value = p?.name || `Untitled ${KINDS[kind][0].replace('Design', 'design')}`; st.textContent = p?.saved ? 'Saved' : 'Not saved yet'; }; draw();
+  const draw = () => { const p = openProject[kind]; if (document.activeElement !== name) name.value = p?.name || `Untitled ${KINDS[kind][0].replace('Design', 'design')}`; st.textContent = p?.failed ? 'Not saved' : p?.busy ? 'Saving' : p?.dirty ? 'Unsaved changes' : p?.saved ? `Saved ${ago(p.saved)}` : 'Not saved yet'; st.classList.toggle('badtxt', !!p?.failed); st.title = p?.failed || (p?.saved ? new Date(p.saved).toLocaleString('en-IN') : ''); }; draw(); const clock = setInterval(draw, 30000);
   const e = h('div.pbar', null, name, st, h('span.grow'), extra, iconBtn('Save now', 'save', () => Projects.save(kind, { snapshot: true }), { id: 'pb-s' }), iconBtn('Version history', 'clock', () => historyDialog(kind), { id: 'pb-h' }), iconBtn('Export project file', 'down', async () => { const p = await Projects.save(kind, { quiet: true }); if (p) saveFile(cleanName(p.name) + '.pixelvolt.json', await Projects.toFile(p)); }, { id: 'pb-e' }));
-  e.off = [on('saved', k => k === kind && draw())]; e.draw = draw; return e;
+  e.off = [on('saved', k => k === kind && draw()), on('saving', k => k === kind && draw()), () => clearInterval(clock)]; e.draw = draw; return e;
 }
 async function historyDialog(kind) {
   const p = openProject[kind], v = p ? await Projects.versions(p.id) : [];
@@ -80,26 +63,20 @@ async function historyDialog(kind) {
 
 /* ---------- Projects screen ---------- */
 views.projects = root => {
-  const box = h('div.projgrid'), input = h('input', { type: 'file', accept: '.json,application/json', hidden: true, id: 'pj-f', onchange: async () => { const f = input.files[0]; input.value = ''; if (f) await take(f); } });
+  const box = h('div.projgrid'), bin = h('div.gapt'), input = h('input', { type: 'file', accept: '.json,application/json', hidden: true, id: 'pj-f', onchange: async () => { const f = input.files[0]; input.value = ''; if (f) await take(f); } });
   const take = async f => { try { const p = await Projects.fromFile(f); toast('Project imported', 'Open', () => Projects.open(p.id)); draw(); } catch (e) { toast(explain(e)); } };
   root.takeFiles = async l => { const j = [...l].filter(f => /\.json$/i.test(f.name)); for (const f of j) await take(f); const o = [...l].filter(f => !/\.json$/i.test(f.name)); if (o.length) addFiles(o); };
-  root.append(h('div.lhead.gap', null, h('p.hint.grow', null, 'Projects save themselves in this browser. Export the ones that matter, because clearing browser data removes them.'), btn('Import', 'folder', () => input.click(), '', { id: 'pj-i' }), btn('New design', 'layers', () => newProject('design'), '', { id: 'pj-d' }), btn('New 3D scene', 'cube', () => newProject('scene'), 'pri', { id: 'pj-3' })), input, box);
+  root.append(h('div.lhead.gap', null, h('p.hint.grow', null, 'Projects save themselves in this browser. Make a backup in Storage now and then, because clearing browser data removes them.'), btn('Import', 'folder', () => input.click(), '', { id: 'pj-i' }), btn('New design', 'layers', () => newProject('design'), '', { id: 'pj-d' }), btn('New 3D scene', 'cube', () => newProject('scene'), 'pri', { id: 'pj-3' })), input, box, bin);
   async function draw() {
-    const l = (await DB.all('projects')).sort((a, b) => b.updated - a.updated); if (!root.isConnected) return;
+    const [l, gone] = await Promise.all([Projects.list(), Projects.list('deleted')]); if (!root.isConnected) return; fill(bin, gone.length > 0 && h('details.more', null, h('summary', null, `Recently deleted, ${gone.length}`), h('div', null, h('p.hint', null, 'Deleted projects stay here until you remove them for good.'), h('ul.plist', null, gone.map(p => h('li', null, h('div', null, h('b', null, p.name), h('span', null, KINDS[p.kind][0])), btn('Restore', null, async () => { await ProjectRepo.restore(p.id); draw(); }), btn('Delete for good', null, () => confirmBox('Delete this project for good?', `“${short(p.name, 40)}” and all its versions will be erased from this browser. This cannot be undone.`, 'Delete for good', async () => { await ProjectRepo.destroy(p.id); draw(); }))))))));
     fill(box, !l.length && h('p.empty', null, 'No projects yet. Start a design or a 3D scene, and it will appear here.'), l.map(p => h('article.proj', null, h('button.pthumb', { type: 'button', 'aria-label': 'Open ' + p.name, onclick: () => Projects.open(p.id) }, p.thumb ? h('img', { src: p.thumb, alt: '' }) : icon(KINDS[p.kind][2])),
-      h('div', null, h('b', { title: p.name }, p.name), h('span', null, `${KINDS[p.kind][0]}, ${ago(p.updated)}`)), h('div.pacts', null, iconBtn('Rename', 'pen', () => { const i = h('input', { type: 'text', id: 'pj-n', value: p.name, maxlength: 100 }), d = dialog('Rename project', field('Name', i), [btn('Rename', null, async () => { p.name = i.value.trim() || p.name; await DB.put('projects', p); for (const k in openProject) if (openProject[k]?.id === p.id) openProject[k].name = p.name; d.close(); draw(); }, 'pri')], 'narrow'); i.select(); }), iconBtn('Duplicate', 'copy', async () => { await Projects.copy(p); draw(); }), iconBtn('Export', 'down', async () => saveFile(cleanName(p.name) + '.pixelvolt.json', await Projects.toFile(p))),
-        iconBtn('Delete', 'x', async () => { const undo = await Projects.remove(p); draw(); toast('Project deleted', 'Undo', async () => { await undo(); if (root.isConnected) draw(); }); })))));
+      h('div', null, h('b', { title: p.name }, p.name), h('span', null, `${KINDS[p.kind][0]}, ${ago(p.updated)}`)), h('div.pacts', null, iconBtn('Rename', 'pen', () => { const i = h('input', { type: 'text', id: 'pj-n', value: p.name, maxlength: 100 }), d = dialog('Rename project', field('Name', i), [btn('Rename', null, async () => { p.name = i.value.trim() || p.name; await ProjectRepo.rename(p.id, p.name); for (const k in openProject) if (openProject[k]?.id === p.id) openProject[k].name = p.name; d.close(); draw(); }, 'pri')], 'narrow'); i.select(); }), iconBtn('Duplicate', 'copy', async () => { await Projects.copy(p); draw(); }), iconBtn('Export', 'down', async () => saveFile(cleanName(p.name) + '.pixelvolt.json', await Projects.toFile(p))),
+        iconBtn('Delete', 'x', async () => { const undo = await Projects.remove(p); draw(); toast('Project moved to Recently deleted', 'Undo', async () => { await undo(); if (root.isConnected) draw(); }); })))));
   }
   draw(); const off = on('saved', draw); return () => off();
 };
 function newProject(kind) { openProject[kind] = null; pending[kind] = { blank: true }; show(KINDS[kind][1]); emit('open-' + kind); }
 
-/* ---------- Library of reusable parts ---------- */
-const Kit = {
-  list: async type => (await DB.all('kit')).filter(k => k.type === type).sort((a, b) => a.name.localeCompare(b.name)),
-  async add(type, name, data, extra) { const k = { id: newId(), type, name, data, ...extra }; await DB.put('kit', k); emit('kit', type); return k; },
-  async remove(k) { await DB.del('kit', k.id); emit('kit', k.type); toast(`${short(k.name)} deleted`, 'Undo', async () => { await DB.put('kit', k); emit('kit', k.type); }); },
-};
 function askName(title, value, run) { const i = h('input', { type: 'text', id: 'an-n', value, maxlength: 80 }), go = () => { const n = i.value.trim(); if (!n) return i.focus(); d.close(); run(n); }; i.addEventListener('keydown', e => e.key === 'Enter' && go()); const d = dialog(title, field('Name', i), [btn('Cancel', null, () => d.close()), btn('Save', null, go, 'pri')], 'narrow'); i.focus(); i.select(); }
 views.library = root => {
   const box = h('div.sets'); root.append(box);

@@ -65,10 +65,10 @@ const blobOf = async u => { const m = /^data:([^;]+);base64,/.exec(u); return ne
 /* A live 3D stage with the app's engine. Scrolling the page is never captured. */
 async function stage3d(view, ctl, alive, poster, make, o, controls, takesPicture) {
   const host = h('div.vp'); fill(view, h('img.poster', { src: `img/${poster}.webp`, alt: '' }), h('div.bload', null, icon('spin'), 'Starting the 3D engine')); await loadThree(); if (!alive()) return;
-  const eng = demoStage = new Stage3D(host, {}); eng.orbit.enableZoom = false; eng.orbit.enablePan = false; eng.quality = 1.25; eng.r.domElement.setAttribute('aria-label', 'Live 3D scene. Drag to turn it.'); let assets = new Map();
+  const eng = demoStage = new Stage3D(host, {}); eng.orbit.enableZoom = false; eng.orbit.enablePan = false; eng.quality = 1.25; eng.setQuality('auto'); eng.r.domElement.setAttribute('aria-label', 'Live 3D scene. Drag to turn it.'); let assets = new Map();
   const redo = async quick => { const cam = quick && eng.doc ? structuredClone(eng.doc.cam) : null, d = await make(assets, o); if (!alive()) return; if (innerWidth < 700) d.cam.fov *= 1.15; if (cam) d.cam = cam; eng.load(d, assets); eng.select(null); eng.helpers(false); eng.play(calm() ? false : 'time'); if (calm()) eng.draw(true); };
   view.prepend(host); await redo(); if (!alive()) return; fill(view, host); eng.fit(); await pause(30); if (!calm()) eng.play('time');
   fill(ctl, controls(o, redo, eng), endRow(takesPicture && yours('mockup', () => startDemo('mockup', view, ctl)), goTo('Open in 3D Studio', async () => { const d = structuredClone(eng.doc), as = {}; for (const [k, a] of assets) as[k] = own.pic ? await encode(own.pic, 'png') : a.blob; d.nodes.forEach(n => { delete n.open; }); openProject.scene = { id: newId(), name: 'From the home page', created: Date.now() }; pending.scene = { data: d, assets: as }; show('3d'); emit('open-scene'); })));
 }
 
-async function openExample(k) { const p = await Projects.fromFile(new File([JSON.stringify(Examples[k])], k + '.json')); const id = p?.id || (await DB.all('projects')).sort((a, b) => b.created - a.created)[0].id; await Projects.open(id); }
+async function openExample(k) { const p = await Projects.fromFile(new File([JSON.stringify(Examples[k])], k + '.json')); await Projects.open(p.id); }

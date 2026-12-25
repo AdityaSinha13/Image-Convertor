@@ -50,6 +50,8 @@ const size = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(n < 102
 const short = (n, m = 30) => n.length > m ? n.slice(0, m - 12) + '…' + n.slice(-10) : n;
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(fn, ms, ...a); }; };
 const perFrame = fn => { let q = 0; return () => { if (!q) q = requestAnimationFrame(() => { q = 0; fn(); }); }; };
+// Redraws at most once a frame, and only a few times a second when a list is long
+const calmly = (fn, count) => { let t = 0, last = 0; return () => { if (t) return; const gap = Math.min(700, Math.max(0, count() - 40) * 2.5), wait = Math.max(0, last + gap - performance.now()); t = setTimeout(() => requestAnimationFrame(() => { t = 0; last = performance.now(); fn(); }), wait); }; };
 const change = (a, b) => { if (b / a >= 3) return `${b / a >= 10 ? Math.round(b / a) : (b / a).toFixed(1)} times larger`; const p = Math.round((b - a) / a * 100); return p === 0 ? 'same size' : p < 0 ? `${-p}% smaller` : `${p}% larger`; };
 const cleanName = n => n.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').replace(/^\.+/, '').trim().slice(0, 180) || 'image';
 
@@ -79,13 +81,14 @@ const PRESETS = [
 ];
 const DEFAULTS = {
   theme: 'dark', accent: 'volt', format: 'png', quality: 82, svgSide: 2000, naming: '{name}', auto: true, view: 'grid',
-  autoSave: false, rail: false, saveAs: 'zip', keys: true, bg: '#ffffff', presets: PRESETS,
+  autoSave: false, rail: false, keep: true, performance: { lanes: 'auto', gpu: 'auto', workers: true, scene: 'auto' }, saveAs: 'zip', keys: true, bg: '#ffffff', presets: PRESETS,
 };
-const settings = structuredClone(DEFAULTS);
+const settings = structuredClone(DEFAULTS); let localCopy = false;
 try {
-  const old = localStorage.getItem('pixelvolt') ? null : localStorage.getItem('png-studio-pro');   // settings from before the rename are carried over
+  localCopy = !!(localStorage.getItem('pixelvolt') || localStorage.getItem('png-studio-pro')); const old = localStorage.getItem('pixelvolt') ? null : localStorage.getItem('png-studio-pro');   // settings from before the rename are carried over
   const s = JSON.parse(localStorage.getItem('pixelvolt') || old || '{}'); if (old && s.accent === 'indigo') s.accent = 'volt'; if (old && s.theme === 'system') s.theme = 'dark';
   for (const k in DEFAULTS) if (typeof s[k] === typeof DEFAULTS[k] && Array.isArray(s[k]) === Array.isArray(DEFAULTS[k])) settings[k] = s[k];
+  settings.performance = { ...DEFAULTS.performance, ...settings.performance };
   settings.presets = settings.presets.filter(p => p && p.id && p.name && p.format);
 } catch { /* storage is off: defaults are used */ }
 function setting(key, value) {
@@ -200,7 +203,7 @@ function addFiles(files, quiet) {
   for (const file of files) {
     if (/^(\.|Thumbs\.db$|desktop\.ini$)/i.test(file.name)) { hidden++; continue; }
     if (library.items.length >= LIMITS.count) { over++; continue; }
-    const it = { id: nextId++, file, name: file.name.replace(/\.[^.]+$/, '') || 'image', ext: (/\.([a-z0-9]{1,5})$/i.exec(file.name)?.[1] || '').toLowerCase(), size: file.size, state: 'load', kind: '', w: 0, h: 0, thumb: '', note: '', edits: null };
+    const it = { id: nextId++, file, name: file.name.replace(/\.[^.]+$/, '') || 'image', ext: (/\.([a-z0-9]{1,5})$/i.exec(file.name)?.[1] || '').toLowerCase(), size: file.size, state: 'load', key: '', kind: '', w: 0, h: 0, thumb: '', note: '', edits: null };
     it.ready = new Promise(r => { it.done = r; });
     library.items.push(it); added.push(it);
   }
@@ -210,16 +213,14 @@ function addFiles(files, quiet) {
   if (added.length) { emit('library'); inspectAll(); }
   return added;
 }
-let inspecting = false;
-async function inspectAll() {
-  if (inspecting) return;
-  inspecting = true;
-  for (let it; it = library.items.find(i => i.state === 'load');) {
-    try { await inspect(it); it.state = 'ready'; } catch (e) { it.state = 'bad'; it.err = explain(e); }
-    it.done(); emit('item', it);
-    await pause(0);
+// Several files are read at once, in workers. Each is one task, so a bad file never holds up the rest.
+let looking = 0;
+function inspectAll() {
+  for (const it of library.items) {
+    if (it.state !== 'load' || it.task) continue; looking++;
+    it.task = Scheduler.add({ type: 'thumbnail', label: it.file.name, group: 'import', priority: 5, quiet: true, cost: 6e6, run: task => inspect(it, task) });
+    it.task.done.then(() => { it.state = 'ready'; }, e => { it.state = 'bad'; it.err = e instanceof Stopped ? 'Reading this file was cancelled.' : explain(e); }).then(() => { it.task = null; it.done(); emit('item', it); if (!--looking) emit('library'); });
   }
-  inspecting = false; emit('library');
 }
 function removeItems(gone) {
   if (!gone.length) return;

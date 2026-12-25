@@ -91,9 +91,10 @@ function frame(c, e) {
     layer = canvas(w + 2 * f.b, h + 2 * f.b);
     const x = layer.x;
     if (f.b) { x.fillStyle = e.borderColor; x.beginPath(); roundRect(x, 0, 0, layer.width, layer.height, r ? r + f.b : 0); x.fill(); }
-    x.save(); x.beginPath(); roundRect(x, f.b, f.b, w, h, r); x.clip();
-    if (f.b) { x.globalCompositeOperation = 'destination-out'; x.fillRect(f.b, f.b, w, h); x.globalCompositeOperation = 'source-over'; }
-    x.drawImage(c, f.b, f.b); x.restore(); free(c);
+    // Filled as a pattern rather than clipped: some browsers clip with jagged edges off the page
+    x.translate(f.b, f.b); x.beginPath(); roundRect(x, 0, 0, w, h, r);
+    if (f.b) { x.globalCompositeOperation = 'destination-out'; x.fill(); x.globalCompositeOperation = 'lighter'; }
+    x.fillStyle = x.createPattern(c, 'no-repeat'); x.fill(); free(c);
   }
   if (!f.pad && !e.bg) return layer;
   const out = canvas(layer.width + 2 * f.pad, layer.height + 2 * f.pad), x = out.x;
@@ -117,41 +118,48 @@ function adjustPixels(c, a) {
   if (!tone && !mix && !a.blur && !a.sharpen && !a.vignette) return;
   const { width: w, height: h } = c, im = c.x.getImageData(0, 0, w, h), d = im.data;
   if (tone || mix) {
-    const ex = 2 ** (a.exposure / 50), br = a.brightness * 1.1, co = a.contrast >= 0 ? 1 + a.contrast / 60 : 1 + a.contrast / 125;
-    const lut = k => Uint8ClampedArray.from({ length: 256 }, (_, i) => ((i * ex * k + br) - 128) * co + 128), wm = a.warmth / 100 * .22, tn = (a.tint || 0) / 100 * .16;
-    const R = lut(1 + wm), G = lut(1 + wm * .1 - tn), B = lut(1 - wm);
-    // colour matrix: saturation, then grayscale, then sepia
-    const mul = (p, q) => p.map((_, i) => q[i % 3] * p[i - i % 3] + q[3 + i % 3] * p[i - i % 3 + 1] + q[6 + i % 3] * p[i - i % 3 + 2]);
-    const blend = (t, k) => [1, 0, 0, 0, 1, 0, 0, 0, 1].map((v, i) => v + (t[i] - v) * k), L = [.2126, .7152, .0722], GR = [...L, ...L, ...L];
-    let m = blend(GR, -a.saturation / 100);
-    m = mul(blend(GR, a.gray / 100), m); m = mul(blend([.393, .769, .189, .349, .686, .168, .272, .534, .131], a.sepia / 100), m);
-    for (let i = 0; i < d.length; i += 4) {
-      const r = R[d[i]], g = G[d[i + 1]], b = B[d[i + 2]];
-      if (mix) { d[i] = m[0] * r + m[1] * g + m[2] * b; d[i + 1] = m[3] * r + m[4] * g + m[5] * b; d[i + 2] = m[6] * r + m[7] * g + m[8] * b; } else { d[i] = r; d[i + 1] = g; d[i + 2] = b; }
-    }
+    const { R, G, B, m } = toneTables(a), n = d.length;
+    if (mix) { const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = m; for (let i = 0; i < n; i += 4) { const r = R[d[i]], g = G[d[i + 1]], b = B[d[i + 2]]; d[i] = m0 * r + m1 * g + m2 * b; d[i + 1] = m3 * r + m4 * g + m5 * b; d[i + 2] = m6 * r + m7 * g + m8 * b; } }
+    else for (let i = 0; i < n; i += 4) { d[i] = R[d[i]]; d[i + 1] = G[d[i + 1]]; d[i + 2] = B[d[i + 2]]; }
   }
   const long = Math.max(w, h);
   if (a.sharpen > 0) {
     const soft = blurPixels(d, w, h, Math.max(1, Math.round(long * .0009))), k = a.sharpen / 100 * 1.8;
-    for (let i = 0; i < d.length; i++) if (i % 4 < 3) d[i] = d[i] + (d[i] - soft[i]) * k;
+    for (let i = 0; i < d.length; i += 4) { d[i] += (d[i] - soft[i]) * k; d[i + 1] += (d[i + 1] - soft[i + 1]) * k; d[i + 2] += (d[i + 2] - soft[i + 2]) * k; }
   }
   if (a.blur > 0) d.set(blurPixels(d, w, h, Math.max(1, Math.round(long * .012 * a.blur / 100))));
-  if (a.vignette) { const k = a.vignette / 100; for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { const u = x / w - .5, v = y / h - .5, r = clamp((Math.sqrt(u * u + v * v) * 1.414 - .35) / .65, 0, 1), m = 1 - k * r * r * (3 - 2 * r) * .9; d[i] *= m; d[i + 1] *= m; d[i + 2] *= m; } }
+  if (a.vignette) {
+    const k = a.vignette / 100, uu = Float64Array.from({ length: w }, (_, x) => (x / w - .5) ** 2);
+    for (let y = 0, i = 0; y < h; y++) { const vv = (y / h - .5) ** 2; for (let x = 0; x < w; x++, i += 4) { let r = (Math.sqrt(uu[x] + vv) * 1.414 - .35) / .65; if (r <= 0) continue; if (r > 1) r = 1; const m = 1 - k * r * r * (3 - 2 * r) * .9; d[i] *= m; d[i + 1] *= m; d[i + 2] *= m; } }
+  }
   c.x.putImageData(im, 0, 0);
 }
-// Three box blurs, close to a Gaussian. Works on see-through images without dark edges.
+// Look-up tables for exposure, brightness, contrast, warmth and tint, and a matrix for saturation, grey and sepia
+function toneTables(a) {
+  const ex = 2 ** (a.exposure / 50), br = a.brightness * 1.1, co = a.contrast >= 0 ? 1 + a.contrast / 60 : 1 + a.contrast / 125;
+  const lut = k => Uint8ClampedArray.from({ length: 256 }, (_, i) => ((i * ex * k + br) - 128) * co + 128), wm = a.warmth / 100 * .22, tn = (a.tint || 0) / 100 * .16;
+  const mul = (p, q) => p.map((_, i) => q[i % 3] * p[i - i % 3] + q[3 + i % 3] * p[i - i % 3 + 1] + q[6 + i % 3] * p[i - i % 3 + 2]);
+  const blend = (t, k) => [1, 0, 0, 0, 1, 0, 0, 0, 1].map((v, i) => v + (t[i] - v) * k), L = [.2126, .7152, .0722], GR = [...L, ...L, ...L];
+  let m = blend(GR, -a.saturation / 100); m = mul(blend(GR, a.gray / 100), m); m = mul(blend([.393, .769, .189, .349, .686, .168, .272, .534, .131], a.sepia / 100), m);
+  return { R: lut(1 + wm), G: lut(1 + wm * .1 - tn), B: lut(1 - wm), m };
+}
+// Three box blurs, close to a Gaussian. Works on see-through images without dark edges. Columns are done in groups, which suits the memory cache.
 function blurPixels(src, w, h, r) {
-  let a = new Uint8ClampedArray(src.length), b = new Uint8ClampedArray(src.length);
-  for (let i = 0; i < src.length; i += 4) { const k = src[i + 3] / 255; a[i] = src[i] * k; a[i + 1] = src[i + 1] * k; a[i + 2] = src[i + 2] * k; a[i + 3] = src[i + 3]; }
-  const pass = (from, to, n, len, step, jump) => {
-    const div = 1 / (2 * r + 1);
-    for (let l = 0; l < n; l++) for (let ch = 0; ch < 4; ch++) {
-      const o = l * jump + ch, at = i => from[o + (i < 0 ? 0 : i >= len ? len - 1 : i) * step]; let s = 0;
-      for (let i = -r; i <= r; i++) s += at(i);
-      for (let i = 0; i < len; i++) { to[o + i * step] = s * div; s += at(i + r + 1) - at(i - r); }
+  const n = src.length, a = new Uint8ClampedArray(n), b = new Uint8ClampedArray(n), div = 1 / (2 * r + 1); let clear = false;
+  for (let i = 3; i < n; i += 4) if (src[i] < 255) { clear = true; break; }
+  if (clear) for (let i = 0; i < n; i += 4) { const k = src[i + 3] / 255; a[i] = src[i] * k; a[i + 1] = src[i + 1] * k; a[i + 2] = src[i + 2] * k; a[i + 3] = src[i + 3]; } else a.set(src);
+  const rows = (from, to) => {
+    for (let y = 0; y < h; y++) {
+      const o = y * w * 4, e = o + (w - 1) * 4; let s0 = 0, s1 = 0, s2 = 0, s3 = 0;
+      for (let i = -r; i <= r; i++) { const p = o + (i < 0 ? 0 : i >= w ? w - 1 : i) * 4; s0 += from[p]; s1 += from[p + 1]; s2 += from[p + 2]; s3 += from[p + 3]; }
+      for (let x = 0, q = o; x < w; x++, q += 4) { to[q] = s0 * div; to[q + 1] = s1 * div; to[q + 2] = s2 * div; to[q + 3] = s3 * div; let p = q + (r + 1) * 4, m = q - r * 4; if (p > e) p = e; if (m < o) m = o; s0 += from[p] - from[m]; s1 += from[p + 1] - from[m + 1]; s2 += from[p + 2] - from[m + 2]; s3 += from[p + 3] - from[m + 3]; }
     }
   };
-  for (let k = 0; k < 3; k++) { pass(a, b, h, w, 4, w * 4); pass(b, a, w, h, w * 4, 4); }
-  for (let i = 0; i < a.length; i += 4) { const k = a[i + 3]; if (k && k < 255) { a[i] = a[i] * 255 / k; a[i + 1] = a[i + 1] * 255 / k; a[i + 2] = a[i + 2] * 255 / k; } }
+  const W4 = w * 4, sum = new Float64Array(W4), cols = (from, to) => {
+    sum.fill(0); for (let i = -r; i <= r; i++) { const o = (i < 0 ? 0 : i >= h ? h - 1 : i) * W4; for (let x = 0; x < W4; x++) sum[x] += from[o + x]; }
+    for (let y = 0; y < h; y++) { const o = y * W4, p = Math.min(h - 1, y + r + 1) * W4, m = Math.max(0, y - r) * W4; for (let x = 0; x < W4; x++) { const s = sum[x]; to[o + x] = s * div; sum[x] = s + from[p + x] - from[m + x]; } }
+  };
+  for (let k = 0; k < 3; k++) { rows(a, b); cols(b, a); }
+  if (clear) for (let i = 0; i < n; i += 4) { const k = a[i + 3]; if (k && k < 255) { a[i] = a[i] * 255 / k; a[i + 1] = a[i + 1] * 255 / k; a[i + 2] = a[i + 2] * 255 / k; } }
   return a;
 }

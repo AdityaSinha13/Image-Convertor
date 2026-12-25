@@ -8,7 +8,7 @@ const presetOptions = p => ({ format: p.format, quality: p.quality, bg: p.bg || 
 class Queue {
   constructor(key, words, opts) { Object.assign(this, { key, words, opts, jobs: [], state: 'idle', run: 0 }); }
   has(it) { return this.jobs.some(j => j.item === it); }
-  add(items) { for (const item of items) if (!this.has(item)) this.jobs.push({ id: ++uid, item, state: 'idle', name: '' }); emit('queue', this.key); }
+  add(items) { for (const item of items) if (!this.has(item)) this.jobs.push({ id: ++uid, key: newId(), q: this.key, item, state: 'idle', name: '' }); emit('queue', this.key); }
   // The options with every default resolved for one image
   options(it) {
     const o = { ...this.opts };
@@ -20,47 +20,40 @@ class Queue {
   sign(it) { const { naming, preset, ...o } = this.options(it); return JSON.stringify(o) + (it.rev || 0); }
   stale(j) { return j.state === 'done' && j.sign !== this.sign(j.item); }
   todo() { return this.jobs.filter(j => ['idle', 'stopped'].includes(j.state) || this.stale(j)); }
+  // Every image becomes a task. The scheduler decides how many run together.
   async start(list = this.todo()) {
-    if (!list.length) return;
-    for (const j of list) { j.state = 'wait'; j.out = null; emit('job', j); }
-    if (this.state !== 'idle') { emit('queue', this.key); return; }
-    const run = ++this.run; this.state = 'run'; this.t0 = performance.now(); emit('queue', this.key);
-    say(`${this.words.ing} ${many(list.length, 'image')}`);
-    while (this.run === run) {
-      if (this.state === 'paused') { await new Promise(r => { this.wake = r; }); continue; }
-      const j = this.jobs.find(x => x.state === 'wait');
-      if (!j) break;
-      j.state = 'work'; emit('job', j); emit('queue', this.key);
-      try {
-        await j.item.ready;
-        j.sign = this.sign(j.item);
-        const out = await processImage(j.item, this.options(j.item), () => this.run === run && this.jobs.includes(j));
-        if (this.run !== run) return;
-        j.out = out; j.state = 'done'; j.item.made = this.words.done;
-      } catch (e) {
-        if (this.run !== run) return;
-        if (e instanceof Stopped) j.state = 'stopped'; else { j.state = 'bad'; j.err = explain(e); }
-      }
-      emit('job', j); emit('queue', this.key);
-      await pause(0);
-    }
+    if (!list.length) return; const fresh = this.state === 'idle', run = fresh ? ++this.run : this.run;
+    if (fresh) { this.state = 'run'; this.t0 = performance.now(); this.done0 = 0; this.idleMs = 0; say(`${this.words.ing} ${many(list.length, 'image')}`); }
+    for (const j of list) { const old = j.task; j.task = null; if (old) Scheduler.cancel(old); j.state = 'wait'; j.out = null; j.cut = false; emit('job', j); }
+    for (const j of list) this.launch(j, run); emit('queue', this.key); if (!fresh) return;
+    while (this.run === run) { const t = this.jobs.filter(j => j.task && /wait|work/.test(j.state)).map(j => j.task.done.catch(() => {})); if (!t.length) break; await Promise.race([Promise.all(t), new Promise(r => { this.wake = r; })]); }
     if (this.run !== run) return;
-    this.state = 'idle'; emit('queue', this.key);
+    this.state = 'idle'; this.took = performance.now() - this.t0 - this.idleMs; emit('queue', this.key);
     const d = this.jobs.filter(j => j.state === 'done'), b = this.jobs.filter(j => j.state === 'bad').length;
     say(`${many(d.length, 'image')} ready${b ? `, ${b} failed` : ''}`);
     if (settings.autoSave && d.length) this.download();
   }
-  pause() { if (this.state === 'run') { this.state = 'paused'; emit('queue', this.key); } }
-  resume() { if (this.state === 'paused') { this.state = 'run'; this.wake?.(); emit('queue', this.key); } }
+  launch(j, run) {
+    const it = j.item, here1 = () => this.run === run && this.jobs.includes(j);
+    const t = j.task = Scheduler.add({ type: { convert: 'conversion', compress: 'compression', resize: 'resize' }[this.key], label: it.file.name, group: this.key, cost: it.w ? Machine.cost(it.w, it.h) : 2e7, run: async task => {
+      if (!here1()) throw new Stopped(); j.state = 'work'; emit('job', j); await it.ready; if (it.w) task.cost = Machine.cost(it.w, it.h);
+      j.sign = this.sign(it); const out = await processImage(it, this.options(it), here1, task); if (!here1()) throw new Stopped(); return out;
+    } });
+    t.done.then(out => { if (!here1() || j.task !== t) return; j.out = out; j.state = 'done'; it.made = this.words.done; }, e => { if (!here1() || j.task !== t) return; if (e instanceof Stopped) j.state = 'stopped'; else { j.state = 'bad'; j.err = explain(e); } }).then(() => { if (j.task === t) j.task = null; if (this.run === run) { this.done0++; emit('job', j); emit('queue', this.key); } });
+  }
+  // Time left, once enough images are finished to judge it fairly
+  left() { const n = this.jobs.filter(j => /wait|work/.test(j.state)).length, t = performance.now() - this.t0 - this.idleMs; return this.state === 'run' && this.done0 >= Math.max(3, Machine.lanes() * 2) && t > 2500 && n ? t / this.done0 * n : 0; }
+  pause() { if (this.state === 'run') { this.state = 'paused'; this.p0 = performance.now(); Scheduler.pause(this.key); emit('queue', this.key); } }
+  resume() { if (this.state === 'paused') { this.state = 'run'; this.idleMs += performance.now() - this.p0; Scheduler.resume(this.key); emit('queue', this.key); } }
   cancel() {
-    this.run++; this.state = 'idle'; this.wake?.();
-    for (const n of ['avif', 'png', 'gif', 'webp']) stopWorker(n);
-    for (const j of this.jobs) if (j.state === 'wait' || j.state === 'work') { j.state = 'stopped'; emit('job', j); }
+    this.run++; this.state = 'idle'; Scheduler.cancelGroup(this.key); this.wake?.();
+    for (const j of this.jobs) { if (j.state === 'wait' || j.state === 'work') { j.state = 'stopped'; emit('job', j); } j.task = null; }
     emit('queue', this.key);
   }
+  first(j) { if (j.task) Scheduler.first(j.task); this.jobs = [j, ...this.jobs.filter(x => x !== j)]; emit('queue', this.key); }
   retry(j) { this.start([j]); }
   remove(list) {
-    const old = this.jobs; this.jobs = old.filter(j => !list.includes(j)); emit('queue', this.key);
+    const old = this.jobs; for (const j of list) if (j.task) { const t = j.task; j.task = null; Scheduler.cancel(t); if (/wait|work/.test(j.state)) j.state = 'stopped'; } this.jobs = old.filter(j => !list.includes(j)); emit('queue', this.key); this.wake?.();
     toast(list.length === 1 ? `${short(itemName(list[0].item))} taken off this list` : `${many(list.length, 'image')} taken off this list`, 'Undo', () => {
       const now = this.jobs; list.forEach(j => { if (j.state === 'work' || j.state === 'wait') j.state = 'stopped'; });
       this.jobs = [...old.filter(j => now.includes(j) || list.includes(j) && library.items.includes(j.item)), ...now.filter(j => !old.includes(j))]; emit('queue', this.key);
@@ -88,7 +81,7 @@ on('settings', k => {
   if (k === 'quality') { q.quality = settings.quality; queues.compress.opts.quality = settings.quality; }
   if (k === 'naming') for (const x of Object.values(queues)) x.opts.naming = settings.naming;
 });
-on('removed', gone => { for (const q of Object.values(queues)) { q.lost = q.jobs.filter(j => gone.includes(j.item)); q.jobs = q.jobs.filter(j => !gone.includes(j.item)); emit('queue', q.key); } });
+on('removed', gone => { for (const q of Object.values(queues)) { q.lost = q.jobs.filter(j => gone.includes(j.item)); q.lost.forEach(j => { if (j.task) { const t = j.task; j.task = null; Scheduler.cancel(t); } if (/wait|work/.test(j.state)) j.state = 'stopped'; }); q.wake?.(); q.jobs = q.jobs.filter(j => !gone.includes(j.item)); emit('queue', q.key); } });
 on('restored', back => { for (const q of Object.values(queues)) { const l = (q.lost || []).filter(j => back.includes(j.item)); l.forEach(j => { if (/wait|work/.test(j.state)) j.state = 'stopped'; }); q.jobs.push(...l); q.lost = []; emit('queue', q.key); } });
 
 function sendTo(key, items, opts, go = settings.auto && key === 'convert') {
@@ -96,6 +89,8 @@ function sendTo(key, items, opts, go = settings.auto && key === 'convert') {
   if (opts) Object.assign(q.opts, opts.preset === undefined ? { preset: '' } : null, opts);
   q.add(items); show(key); if (go) q.start();
 }
+
+const leftText = ms => ms < 5000 ? 'A few seconds left' : ms < 90000 ? `About ${Math.round(ms / 5000) * 5} seconds left` : `About ${Math.round(ms / 60000)} minutes left`;
 
 /* ---------- The screen ---------- */
 const HEAD = {
@@ -124,7 +119,7 @@ function queueView(key) {
     const drawProg = () => {
       const busy = q.state !== 'idle', all = q.jobs.filter(j => !['idle', 'stopped'].includes(j.state)).length, fin = q.jobs.filter(j => j.state === 'done' || j.state === 'bad').length;
       prog.hidden = !busy; if (!busy) return;
-      fill(prog, h('div', null, h('b', null, q.state === 'paused' ? 'Paused' : `${q.words.ing} ${Math.min(fin + 1, all)} of ${all}`), h('span', null, q.state === 'paused' ? 'The image in progress finishes first.' : '')),
+      fill(prog, h('div', null, h('b', null, q.state === 'paused' ? 'Paused' : `${q.words.ing} ${Math.min(fin + 1, all)} of ${all}`), h('span', null, q.state === 'paused' ? 'Images in progress finish first.' : q.left() ? leftText(q.left()) : '')),
         h('progress', { max: all || 1, value: fin, 'aria-label': 'Images finished' }),
         h('div.row', null, q.state === 'paused' ? btn('Resume', 'play', () => q.resume(), '', { id: 'q-pause' }) : btn('Pause', 'pause', () => q.pause(), '', { id: 'q-pause' }), btn('Cancel', 'x', () => q.cancel(), '', { id: 'q-cancel' })));
     };
@@ -132,7 +127,7 @@ function queueView(key) {
       const todo = q.todo().length, done = q.jobs.filter(j => j.state === 'done'), bad = q.jobs.filter(j => j.state === 'bad'), again = bad.filter(j => j.item.state !== 'bad'), busy = q.state !== 'idle';
       const a = done.reduce((s, j) => s + j.item.size, 0), b = done.reduce((s, j) => s + j.out.blob.size, 0), staleN = q.jobs.filter(j => q.stale(j)).length, d = b - a;
       fill(act,
-        done.length > 0 && !busy && h('div.result', null, h('b', null, `${many(done.length, 'image')} ready`), bad.length > 0 && h('span.badtxt', null, `${bad.length} failed`),
+        done.length > 0 && !busy && h('div.result', null, h('b', null, `${many(done.length, 'image')} ready`), q.took > 0 && q.done0 > 0 && h('span', { class: 'hint' }, `in ${q.took < 10000 ? (q.took / 1000).toFixed(1) : Math.round(q.took / 1000)} seconds`), bad.length > 0 && h('span.badtxt', null, `${bad.length} failed`),
           h('div.bars', { 'aria-hidden': 'true' }, h('i', { style: `width:${a / Math.max(a, b) * 100}%` }), h('i.new', { style: `width:${b / Math.max(a, b) * 100}%` })),
           h('p', null, `${size(a)} before, ${size(b)} now. `, h('strong', { class: d < 0 ? 'oktxt' : null }, change(a, b)), '.'),
           staleN > 0 && h('p.hint', null, `${staleN === 1 ? 'One image was' : staleN + ' images were'} made with earlier options.`)),
@@ -148,7 +143,7 @@ function queueView(key) {
     };
     const drawNames = () => q.names().forEach(n => rows.get(n.job)?.named(n.name));
     const drawSide = () => fill(side, options[key](q, changed => { if (changed !== false) drawSide(); drawAct(); drawRows(); }));
-    const soon = perFrame(() => { if (!root.isConnected) return; drawHead(); drawProg(); drawAct(); drawRows(); });
+    const soon = calmly(() => { if (!root.isConnected) return; drawHead(); drawProg(); drawAct(); drawRows(); }, () => q.jobs.length);
     offs.push(on('queue', k => k === key && soon()), on('job', j => { const r = rows.get(j); if (r) r.draw(); }), on('item', it => { for (const [j, r] of rows) if (j.item === it) r.draw(); if (!q.jobs.length) soon(); }), on('library', soon), on('settings', () => { drawSide(); soon(); }));
     drawHead(); drawProg(); drawSide(); drawAct(); drawRows();
     root.redrawNames = drawNames;
@@ -158,9 +153,9 @@ function queueView(key) {
 function jobRow(q, j) {
   const it = j.item, th = thumb(it), orig = h('p.orig', { title: it.file.name }, it.file.name), stat = h('span.stat'), msg = h('p.msg'), was = h('span'), now = h('span'), diff = h('span.diff');
   const inp = h('input.oname', { type: 'text', 'aria-label': `Output name for ${it.file.name}`, maxlength: 160, spellcheck: 'false', onchange() { j.name = inp.value.trim() ? cleanName(inp.value) : ''; document.querySelector('.view')?.redrawNames?.(); } }), ext = h('span.ext');
-  const bCmp = iconBtn('Compare', 'cmp', () => compareJob(q, j)), bSave = iconBtn('Download', 'down', () => { const n = q.names().find(x => x.job === j); saveFile(n.name, j.out.blob); }), bRedo = iconBtn('Try again', 'redo', () => q.retry(j)), bDel = iconBtn('Take off list', 'x', () => { const n = el.nextElementSibling || el.previousElementSibling; q.remove([j]); requestAnimationFrame(() => (n?.querySelector('.del') || $('add'))?.focus({ preventScroll: true })); });
+  const bCmp = iconBtn('Compare', 'cmp', () => compareJob(q, j)), bSave = iconBtn('Download', 'down', () => { const n = q.names().find(x => x.job === j); saveFile(n.name, j.out.blob); }), bRedo = iconBtn('Try again', 'redo', () => q.retry(j)), bTop = iconBtn('Do this one next', 'up', () => q.first(j)), bDel = iconBtn('Take off list', 'x', () => { const n = el.nextElementSibling || el.previousElementSibling; q.remove([j]); requestAnimationFrame(() => (n?.querySelector('.del') || $('add'))?.focus({ preventScroll: true })); });
   bDel.classList.add('del'); bSave.classList.add('get');
-  const el = h('li.job', null, th, h('div.names', null, orig, h('div.onamebox', null, inp, ext), msg), h('div.nums', null, was, now), h('div.sd', null, stat, diff), h('div.acts', null, bCmp, bSave, bRedo, bDel));
+  const el = h('li.job', null, th, h('div.names', null, orig, h('div.onamebox', null, inp, ext), msg), h('div.nums', null, was, now), h('div.sd', null, stat, diff), h('div.acts', null, bTop, bCmp, bSave, bRedo, bDel));
   let last = '';
   const named = n => { const m = /^(.*)(\.[^.]+)$/.exec(n); if (document.activeElement !== inp) inp.value = m[1]; ext.textContent = m[2]; };
   const draw = n => {
@@ -174,7 +169,7 @@ function jobRow(q, j) {
     const m = s === 'bad' ? j.err || it.err : d ? j.out.note : it.note; msg.textContent = m || ''; msg.hidden = !m;
     const [ic, t] = { load: ['spin', 'Reading'], idle: ['wait', 'Ready'], wait: ['wait', 'Waiting'], work: ['spin', q.words.ing], done: ['check', j.out?.kept ? 'Kept' : q.words.done], stale: ['redo', 'Options changed'], stopped: ['pause', 'Cancelled'], bad: ['warn', 'Failed'] }[s];
     if (last !== t) { last = t; fill(stat, icon(ic), t); }
-    bCmp.hidden = bSave.hidden = !d; bRedo.hidden = s !== 'bad' || it.state === 'bad';
+    bCmp.hidden = bSave.hidden = !d; bTop.hidden = s !== 'wait'; bRedo.hidden = s !== 'bad' || it.state === 'bad';
   };
   draw(); return { el, draw, named };
 }

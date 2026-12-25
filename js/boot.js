@@ -7,7 +7,7 @@ const PATHS = {
   design: 'creative/design', templates: 'creative/templates', ecommerce: 'creative/ecommerce', colourlab: 'creative/colour-lab',
   'ai-cut': 'ai/background', 'ai-select': 'ai/select', 'ai-upscale': 'ai/upscale', 'ai-enhance': 'ai/enhance',
   '3d': '3d', mockups: '3d/mockups', workflows: 'automation/workflows', workspace: 'automation/workspace', presets: 'automation/presets',
-  projects: 'projects', library: 'projects/library', 'app-settings': 'settings',
+  projects: 'projects', assets: 'projects/assets', library: 'projects/library', storage: 'projects/storage', performance: 'performance', 'app-settings': 'settings',
 };
 const FRONT = { 'image-studio': 'convert', creative: 'design', ai: 'ai-cut', automation: 'workflows' };   // a workspace address opens its main tool
 const pathOf = id => '#/app' + (PATHS[id] ? '/' + PATHS[id] : '');
@@ -23,7 +23,9 @@ const html = document.documentElement, inApp = () => html.classList.contains('ap
 const FILES = {
   home: ['vendor/gsap.js', 'js/crystal.js', 'js/site.js'],
   demos: ['js/samples.js', 'js/demos.js'],
-  app: ['codecs', 'metadata', 'edits', 'components', 'queue', 'editor', 'tools', 'utilities', 'projects', 'ai', 'design', 'scene', 'webm', 'studio3d', 'flow', 'extras', 'app', 'palette'].map(n => `js/${n}.js`),
+  app: ['../vendor/dexie', 'database/schema', 'database/db', 'database/repositories/blobs', 'database/repositories/projects', 'database/repositories/assets', 'database/repositories/library', 'database/repositories/settings', 'database/repositories/tasks', 'database/repositories/workspace', 'database/migrations', 'database/backup/export', 'database/backup/import', 'database/backup/recovery',
+    'engine/memory', 'engine/scheduler', 'engine/gpu', 'engine/image-worker', 'engine/processor',
+    'codecs', 'metadata', 'edits', 'components', 'queue', 'editor', 'tools', 'utilities', 'projects', 'ai', 'design', 'scene', 'webm', 'studio3d', 'flow', 'extras', 'app', 'storage', 'palette', 'start'].map(n => n.startsWith('../') ? n.slice(3) + '.js' : `js/${n}.js`),
 };
 const loads = {};
 const loadFile = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.head.append(s); });

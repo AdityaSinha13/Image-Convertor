@@ -1,8 +1,10 @@
 # Testing report
 
-25 December 2026. Checks were run by script in headless Chromium against the finished PixelVolt files, including a full repeat of the checks made for PNG Studio Ultra, and saved files were opened and measured outside it. **Passed** means it ran and the result was checked. **To do** means it has not been tested.
+25 December 2026. Checks were run by script in headless Chromium against the finished PixelVolt files, including a full repeat of the checks made for version 1.0, and saved files were opened and measured outside it. **Passed** means it ran and the result was checked. **To do** means it has not been tested.
 
-To repeat the short version, run `tests/smoke.py`. It covers the main paths, not everything below.
+To repeat the short version, run `tests/smoke.py` (16 checks). For storage, the engine, AI, 3D and offline use, run `tests/full.py` (74 checks). Together they cover the main paths, not everything below.
+
+Speed is in `BENCHMARKS.md`.
 
 ## Browser compatibility
 
@@ -30,9 +32,9 @@ WebM video needs WebCodecs. If the browser lacks it, the video button is hidden 
 | Home page at 320, 390, 768, 1024, 1440 and 1920 px, with no sideways overflow | Passed |
 | Reduced motion, and a browser without WebGL | Passed |
 | Projects, presets and settings from PNG Studio Ultra carry over, and its project files open | Passed |
-| Automatic accessibility scan (axe, WCAG 2 A and AA) of the home page and eight app screens, in both themes | Passed after one contrast fix. The scan cannot judge text over the live crystal. |
+| Automatic accessibility scan (axe, WCAG 2 A and AA) of the home page and the app screens, in both themes, and of six screens at phone width | Passed after two fixes: a contrast problem, and a phone button without a name. The scan cannot judge text over the live crystal. |
 | Memory after 12 visits to 3D: page elements and listeners stay level | Passed |
-| Home page weight before pictures: 363 KB, or about 160 KB compressed | Measured |
+| Home page weight before pictures: 368 KB, or about 162 KB compressed | Measured |
 | Animation speed on real laptops and phones | To do |
 
 ## Image Studio
@@ -60,7 +62,7 @@ WebM video needs WebCodecs. If the browser lacks it, the video button is hidden 
 | Save, version history, export, import and reopen as editable | Passed |
 | Wrong project file refused | Passed |
 | The four example projects open in a clean browser | Passed |
-| Browser storage running out | To do |
+| Browser storage running out | Passed, on a small disk filled for real |
 
 ## AI Lab
 
@@ -101,3 +103,35 @@ WebM video needs WebCodecs. If the browser lacks it, the video button is hidden 
 | Inside Claude's viewer: images, AI cut-out, project import | Passed |
 | Inside Claude's viewer: 3D and the live crystal | To do, 3D was switched off in the test viewer |
 | Screen readers | To do |
+
+## Storage
+
+| Check | Status |
+| --- | --- |
+| Create, save, reopen, rename, duplicate, delete, restore | Passed |
+| Versions, and equal files stored once | Passed |
+| Workspace, lists and finished files return after closing the browser, even in the middle of a batch | Passed |
+| Projects move over from the older database: unreadable rows, an interruption, running twice | Passed |
+| A database upgrade that fails half way changes nothing | Passed |
+| Backup, and restore in another browser, compared row by row | Passed |
+| Damaged, cut-off and unrelated backup files | Passed |
+| Storage switched off in the browser: the app works and says so | Passed |
+| Two tabs open at once | Passed |
+| A backup of several gigabytes | To do |
+| Rescue of a damaged database | To do. The code runs, but no truly damaged database was available to try it on. |
+
+## Engine
+
+| Check | Status |
+| --- | --- |
+| Workers and the page give the same pixels, for 10 kinds of edit and 10 workflow steps | Passed |
+| All seven formats written by the new route | Passed |
+| Parallel work within the limit, large images taking turns | Passed |
+| Progress, pause, resume, cancel, retry, reorder, priority | Passed |
+| A worker that crashes, or runs out of memory | Passed, with the failure simulated |
+| A browser without worker canvases | Passed, simulated |
+| WebGPU colours match the processor's | Passed on a software version of WebGPU |
+| WebGPU on a real graphics card | To do |
+| AI with several threads, and a missing model file | Passed |
+| 3D quality levels, shared shapes, and saved pictures identical to version 1.0 | Passed |
+| The app opens and converts without a connection | Passed |
