@@ -7,6 +7,7 @@ export default ts.config(
   {
     ignores: [
       'assets/**',
+      'embed/**',
       'v2/**',
       'sw.js',
       '**/dist',
@@ -35,7 +36,7 @@ export default ts.config(
     rules: { 'no-console': 'off' },
   },
   // The comparison tools run part of their code inside pages, where 2.0 keeps its functions as globals
-  { files: ['tools/parity.mjs', 'tools/speed.mjs'], rules: { 'no-undef': 'off' } },
+  { files: ['tools/parity.mjs', 'tools/speed.mjs', 'apps/web/public/embed/*.js'], rules: { 'no-undef': 'off' } },
   // No module of the engine may reach for the interface
   {
     files: ['packages/image-engine/src/**'],

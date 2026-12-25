@@ -50,7 +50,7 @@ export interface Tool {
   words: string;
   /** Single-key shortcut. */
   key?: string;
-  /** The milestone that moves it into version 3. Missing means it is here. */
+  /** Runs on the version 2.0 engine inside the app until this milestone rewrites it. Missing means it is written for 3. */
   milestone?: number;
 }
 

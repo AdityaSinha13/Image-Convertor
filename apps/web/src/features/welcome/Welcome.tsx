@@ -90,7 +90,10 @@ export function Welcome() {
             'Editing and converting run on this device. The tools never upload your pictures.',
           ],
           ['Your account follows you', 'Settings and presets are the same wherever you sign in.'],
-          ['Version 3 is growing', 'The Converter is here. The other tools open in version 2.0 until they move.'],
+          [
+            'Everything saves itself',
+            'Designs, 3D scenes and open images are kept in this browser until you remove them.',
+          ],
         ].map(([name, text]) => (
           <li key={name} className="flex gap-3">
             <Check aria-hidden className="mt-0.5 size-5 shrink-0 text-success" />
@@ -116,7 +119,7 @@ export function Welcome() {
             key={value}
             className={cn(
               'relative grid cursor-pointer justify-items-center gap-2 rounded-xl border py-5 text-[15px] font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
-              theme === value ? 'border-[#a27bff] bg-accent' : 'border-[#4d4374] hover:bg-white/5',
+              theme === value ? 'border-volt bg-accent' : 'border-input hover:bg-white/5',
             )}
           >
             <input
@@ -158,7 +161,7 @@ export function Welcome() {
               key={i}
               className={cn(
                 'h-1 flex-1 rounded-full transition-colors duration-300',
-                i <= step ? 'bg-[#a27bff]' : 'bg-white/14',
+                i <= step ? 'bg-volt' : 'bg-white/14',
               )}
             />
           ))}

@@ -21,40 +21,42 @@
 }
 
 /* ---------- PixelVolt tokens ----------
-   The same values as version 2.0. light-dark() follows color-scheme, which data-mode sets on <html>. */
+   Ink blue, cool chalk and one spark of citrine. Surfaces are matt: flat colour with a fine grain, no gradients, no glow.
+   The tools that run from version 2.0 get these values too, by the same names. light-dark() follows color-scheme, which data-mode sets on <html>. */
 :root {
   color-scheme: light dark;
-  /* Accent for light and dark. The settings screen changes these two. */
-  --al: #6d2bf2;
-  --ad: #8450ff;
+  /* Accent for light and dark, and the text on it. The settings screen changes these. */
+  --al: #22508d;
+  --ad: #f3b62b;
+  --on-accent: light-dark(#fff, #1c1604);
   /* Brand */
-  --night: #07060f;
-  --violet: #7a3cff;
-  --magenta: #c63bff;
-  --cyan: #4cc3ff;
-  --ember: #ffb45c;
-  --volt: linear-gradient(100deg, #c63bff, #7a3cff 52%, #4f7dff);
+  --night: #112238;
+  --volt: #f3b62b;
+  --on-volt: #1c1604;
+  --sea: #aabfda;
+  --ember: #e2703a;
+  --grain: url(data:image/png;base64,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);
   /* Surfaces, text and lines */
-  --bg: light-dark(#f6f5fb, #0a0815);
-  --card: light-dark(#fff, #131022);
-  --sunk: light-dark(#eeecf7, #1e1934);
-  --stage: light-dark(#e6e3f1, #07060f);
-  --ink: light-dark(#16112b, #f3f0ff);
-  --mute: light-dark(#5b5475, #a59dc2);
-  --line: light-dark(#e2dff0, #272140);
-  --line2: light-dark(#c8c2de, #443b66);
+  --bg: light-dark(#e8ecf1, #122032);
+  --card: light-dark(#fafcfd, #1b2b40);
+  --sunk: light-dark(#e0e4ea, #263952);
+  --stage: light-dark(#d6dbe2, #0c1724);
+  --ink: light-dark(#152130, #eef2f6);
+  --mute: light-dark(#4e5967, #aeb6c2);
+  --line: light-dark(#d2d8df, #2f415a);
+  --line2: light-dark(#aeb4bc, #4f637f);
   --accent: light-dark(var(--al), var(--ad));
   --accent-hi: color-mix(in srgb, var(--accent) 86%, light-dark(#000, #fff));
-  --accent-ink: light-dark(color-mix(in srgb, var(--al) 90%, #000), color-mix(in srgb, var(--ad) 52%, #fff));
-  --tint: light-dark(color-mix(in srgb, var(--al) 9%, #fff), color-mix(in srgb, var(--ad) 22%, #131022));
-  --ok: light-dark(#157347, #5fd39a);
-  --bad: light-dark(#b42336, #ff93a0);
-  --bad-bg: light-dark(#fdeef0, #38191f);
-  --check1: light-dark(#dedaea, #2c2642);
-  --check2: light-dark(#fff, #1d1830);
+  --accent-ink: light-dark(color-mix(in srgb, var(--al) 90%, #000), color-mix(in srgb, var(--ad) 60%, #fff));
+  --tint: light-dark(color-mix(in srgb, var(--al) 11%, #fafcfd), color-mix(in srgb, var(--ad) 17%, #1b2b40));
+  --ok: light-dark(#176a42, #7fd6a4);
+  --bad: light-dark(#a8321f, #ffa38f);
+  --bad-bg: light-dark(#fae7e1, #43251d);
+  --check1: light-dark(#d8dde4, #2f4056);
+  --check2: light-dark(#fff, #202f44);
   /* Depth and motion */
-  --shadow: 0 1px 2px light-dark(#16112b0d, #0006);
-  --lift: 0 18px 50px -18px light-dark(#2a175a47, #000c);
+  --shadow: 0 1px 2px light-dark(#15213012, #0004);
+  --lift: 0 18px 50px -18px light-dark(#15213047, #0009);
   --out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --spring: cubic-bezier(0.3, 1.35, 0.5, 1);
   --display: Archivo, Geist, system-ui, sans-serif;
@@ -81,7 +83,10 @@
   --color-popover-foreground: var(--ink);
   --color-primary: var(--accent);
   --color-primary-hover: var(--accent-hi);
-  --color-primary-foreground: #fff;
+  --color-primary-foreground: var(--on-accent);
+  --color-volt: var(--volt);
+  --color-on-volt: var(--on-volt);
+  --color-sea: var(--sea);
   --color-secondary: var(--sunk);
   --color-secondary-foreground: var(--ink);
   --color-muted: var(--sunk);
@@ -131,7 +136,7 @@
     -webkit-font-smoothing: antialiased;
   }
   body {
-    background: var(--bg);
+    background: var(--grain), var(--bg);
     color: var(--ink);
     font: 15px/1.5 var(--font-sans);
   }

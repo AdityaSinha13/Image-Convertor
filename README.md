@@ -2,7 +2,7 @@
 
 PixelVolt is a creative studio that runs in the browser. Version 3 rebuilds it with React, Express and MongoDB.
 
-**This is milestone 3 of 17.** People can create an account, confirm their email address and sign in, and nobody reaches the workspace without that. The home page, the Converter, export presets and settings are finished. The other tools still open in PixelVolt 2.0, which is in `v2/` unchanged and behind the same sign-in. See [docs/STATUS.md](docs/STATUS.md).
+**This is milestone 3 of 17.** People can create an account, confirm their email address and sign in, and nobody reaches the workspace without that. All 25 tools open inside the app. The Converter and export presets are written for version 3. The others run on the version 2.0 engine from `v2/`, which is unchanged and behind the same sign-in, until they are rewritten. See [docs/STATUS.md](docs/STATUS.md).
 
 ## Run it on your computer
 
@@ -60,7 +60,7 @@ EMAIL_FROM=PixelVolt <hello@your-domain.com>
 
 Accounts need a server and a database, so the real app cannot run on GitHub Pages. [docs/DEPLOY.md](docs/DEPLOY.md) has the steps for a host.
 
-The top folder (`index.html`, `assets`, `brand`) is a separate copy for GitHub Pages. **It has no accounts, and everything in it, version 2.0 included, is open to everyone.** Once your server runs, turn that copy into a front door whose buttons lead to it:
+The top folder (`index.html`, `assets`, `brand`, `embed`) is a separate copy for GitHub Pages. **It has no accounts, and everything in it, version 2.0 included, is open to everyone.** Once your server runs, turn that copy into a front door whose buttons lead to it:
 
 ```
 pnpm site --app https://your-address

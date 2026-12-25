@@ -130,7 +130,7 @@ export function Tick({
         checked={checked}
         aria-invalid={invalid}
         onChange={(e) => onChange(e.target.checked)}
-        className="size-[22px] shrink-0 cursor-pointer appearance-none rounded-[6px] border border-[#6d5fa3] bg-white/[.045] bg-center bg-no-repeat transition-colors checked:border-transparent checked:bg-[#8450ff] checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22white%22%20stroke-width=%223.2%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M6%2012.5l4%204%208-9%22/%3E%3C/svg%3E')] forced-colors:appearance-auto"
+        className="size-[22px] shrink-0 cursor-pointer appearance-none rounded-[6px] border border-[#7a899c] bg-white/[.045] bg-center bg-no-repeat transition-colors checked:border-transparent checked:bg-volt checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%231c1604%22%20stroke-width=%223.2%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M6%2012.5l4%204%208-9%22/%3E%3C/svg%3E')] forced-colors:appearance-auto"
       />
       <span>{children}</span>
     </label>

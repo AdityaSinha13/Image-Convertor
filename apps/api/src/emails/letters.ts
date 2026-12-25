@@ -24,7 +24,7 @@ nothing will happen.
       body: `${paragraph(hello(name))}
 ${paragraph('Enter this code on the page where you created your account.')}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 22px"><tr>
-<td align="center" bgcolor="#1e1934" style="padding:20px 8px;background:#1e1934;border:1px solid #443b66;border-radius:12px;font-family:Consolas,Menlo,monospace;font-size:36px;font-weight:700;letter-spacing:10px;color:#ffffff">${code}</td>
+<td align="center" bgcolor="#263952" style="padding:20px 8px;background:#263952;border:1px solid #4f637f;border-radius:12px;font-family:Consolas,Menlo,monospace;font-size:36px;font-weight:700;letter-spacing:10px;color:#ffffff">${code}</td>
 </tr></table>
 ${paragraph(`It works for <b style="color:#ffffff">${minutes} minutes</b> and only once.`)}
 ${small('Nobody from PixelVolt will ever ask you for this code. If you did not create an account, ignore this email and nothing will happen.')}`,
@@ -52,11 +52,11 @@ If you did not ask for this, ignore this email. Your password stays as it is.
       body: `${paragraph(hello(name))}
 ${paragraph('Someone asked to reset the password of your PixelVolt account. If it was you, choose a new one here.')}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 24px"><tr>
-<td bgcolor="#7a3cff" style="background:#7a3cff;border-radius:12px"><a href="${link}" style="display:inline-block;padding:15px 26px;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none">Choose a new password</a></td>
+<td bgcolor="#f3b62b" style="background:#f3b62b;border-radius:12px"><a href="${link}" style="display:inline-block;padding:15px 26px;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;color:#1c1604;text-decoration:none">Choose a new password</a></td>
 </tr></table>
 ${paragraph(`The link works for <b style="color:#ffffff">${minutes} minutes</b> and only once.`)}
 ${small('If you did not ask for this, ignore this email. Your password stays as it is. Never forward this email: whoever opens the link can change your password.')}
-${small(`If the button does not work, copy this address into your browser:<br><a href="${link}" style="color:#b99bff;word-break:break-all">${link}</a>`)}`,
+${small(`If the button does not work, copy this address into your browser:<br><a href="${link}" style="color:#f6cf73;word-break:break-all">${link}</a>`)}`,
     }),
   };
 }
@@ -77,7 +77,7 @@ If this was not you, reset your password now: ${link}
       preview: 'If this was you, there is nothing to do.',
       body: `${paragraph(hello(name))}
 ${paragraph(`The password of your account was changed on ${at}, from ${escapeHtml(device)}. Other devices were signed out.`)}
-${paragraph(`If this was not you, <a href="${link}" style="color:#b99bff">reset your password now</a>.`)}`,
+${paragraph(`If this was not you, <a href="${link}" style="color:#f6cf73">reset your password now</a>.`)}`,
     }),
   };
 }

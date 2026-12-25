@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { startSession } from '@/lib/session';
+import { ToolFrame } from '@/features/studio/ToolFrame';
+import { cn } from '@/lib/cn';
 import { useMedia } from '@/lib/use-media';
 import { notify, say } from '@/stores/notes';
 import { openHeldFiles, useIntake } from '@/stores/intake';
@@ -17,6 +19,7 @@ let warned = false;
 export function AppShell() {
   const { pathname } = useLocation();
   const tool = toolAt(pathname);
+  const framed = !!tool?.milestone;
   const scroller = useRef<HTMLDivElement>(null);
   const phone = useMedia('(max-width: 640px)');
   const narrow = useMedia('(max-width: 1080px)');
@@ -56,10 +59,17 @@ export function AppShell() {
       {phone ? <MobileMenu /> : <Sidebar rail={narrow || folded} canUnfold={!narrow} />}
       <div ref={scroller} className="@container/page flex flex-1 flex-col overflow-y-auto">
         <TopBar tool={tool} phone={phone} />
-        <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-[1480px] flex-1 flex-col p-3.5 sm:p-6">
-          <div key={pathname} className="flex flex-1 animate-fade flex-col">
-            <Outlet />
-          </div>
+        <main
+          id="main"
+          tabIndex={-1}
+          className={cn('flex w-full flex-1 flex-col', framed ? 'min-h-0' : 'mx-auto max-w-[1480px] p-3.5 sm:p-6')}
+        >
+          <ToolFrame tool={tool} />
+          {!framed && (
+            <div key={pathname} className="flex flex-1 animate-fade flex-col">
+              <Outlet />
+            </div>
+          )}
         </main>
       </div>
       <FileIntake />

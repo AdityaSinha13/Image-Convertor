@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn';
 import { isApiError } from '@/lib/api';
 
 const box =
-  'min-h-[52px] w-full rounded-xl border bg-white/[.045] px-4 text-base text-foreground transition-[border-color,background-color,box-shadow] duration-150 outline-none placeholder:text-[#8f86ad] hover:border-[#6d5fa3] focus:border-[#a27bff] focus:bg-white/[.07] focus:shadow-[0_0_0_4px_#8450ff38]';
+  'min-h-[52px] w-full rounded-xl border bg-white/[.045] px-4 text-base text-foreground transition-[border-color,background-color,box-shadow] duration-150 outline-none placeholder:text-[#98a2b0] hover:border-[#7a899c] focus:border-volt focus:bg-white/[.07] focus:shadow-[0_0_0_3px_#f3b62b33]';
 
 interface TextProps extends Omit<ComponentProps<'input'>, 'onChange' | 'value'> {
   label: string;
@@ -37,7 +37,7 @@ export function Text({ label, value, onChange, error, good, children, aside, cla
           onChange={(e) => onChange(e.target.value)}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}e` : undefined}
-          className={cn(box, error ? 'border-destructive' : 'border-[#4d4374]', good && 'pr-12', className)}
+          className={cn(box, error ? 'border-destructive' : 'border-input', good && 'pr-12', className)}
           {...props}
         />
         {good && !children && (
@@ -89,7 +89,7 @@ export function Submit({
     <button
       type="submit"
       aria-disabled={busy || done}
-      className="group relative inline-flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-xl bg-(image:--volt) bg-[length:180%_100%] px-6 text-base font-semibold text-white shadow-[0_10px_34px_-14px_#a14bff] transition-[background-position,box-shadow,transform] duration-300 ease-out-soft hover:bg-[position:85%_0] hover:shadow-[0_14px_44px_-10px_#a14bff] active:scale-[.985] aria-disabled:cursor-default"
+      className="group relative inline-flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-xl bg-volt px-6 text-base font-semibold text-on-volt shadow-[inset_0_-2px_0_#0000002e] transition-[background-color,transform] duration-200 ease-out-soft hover:bg-[#ffc94a] active:scale-[.985] aria-disabled:cursor-default"
       {...props}
     >
       {busy && <LoaderCircle aria-hidden className="size-5 animate-spin" />}

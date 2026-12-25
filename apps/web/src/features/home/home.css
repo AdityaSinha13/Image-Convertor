@@ -47,12 +47,13 @@
   font: 700 17px/1 var(--display);
   letter-spacing: -0.02em;
 }
-:where(#home) .night {
+:where(#home) .night,
+:where(#home) .light {
   color: var(--ink);
 }
 #home {
   --pad: clamp(18px, 4vw, 56px);
-  background: var(--night);
+  background: var(--grain), var(--night);
   color: var(--ink);
   font-size: 17px;
   overflow-x: clip;
@@ -82,7 +83,7 @@ html.home {
   height: 100lvh;
   z-index: 0;
   pointer-events: none;
-  background: var(--night) radial-gradient(60% 60% at 72% 40%, #2a1070, transparent);
+  background: var(--night);
 }
 #home.nogl #gl {
   background: var(--night) url(../../assets/home/crystal.webp) center/cover no-repeat;
@@ -118,7 +119,7 @@ html.home {
 :where(#home) .live,
 :where(#home) .why,
 :where(#home) .all {
-  background: var(--bg);
+  background: var(--grain), var(--bg);
   padding-block: clamp(72px, 10vw, 150px);
 }
 
@@ -129,18 +130,15 @@ html.home {
 #home .volt {
   border: 0;
   background: var(--volt);
-  background-size: 180% 100%;
-  color: #fff;
+  color: var(--on-volt);
   font-weight: 600;
-  box-shadow: 0 10px 34px -14px #a14bff;
+  box-shadow: inset 0 -2px 0 #0000002e;
   transition:
-    background-position 0.5s var(--out),
-    box-shadow 0.3s,
+    background-color 0.2s,
     transform 0.18s var(--out);
 }
 #home .volt:hover {
-  background-position: 85% 0;
-  box-shadow: 0 14px 44px -10px #a14bff;
+  background-color: #ffc94a;
 }
 :where(#home) .big {
   min-height: 56px;
@@ -199,9 +197,9 @@ html.home {
 }
 :where(#home) .hnav.stuck,
 :where(#home) .hnav.open {
-  background: light-dark(#ffffffd9, #0d0a1cd1);
+  background: light-dark(#fafcfdf0, #122238f0);
   border-color: var(--line);
-  backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(6px);
   box-shadow: var(--lift);
 }
 :where(#home) .brand {
@@ -327,7 +325,7 @@ html.home {
     padding: 10px;
     border: 1px solid var(--line);
     border-radius: 20px;
-    background: light-dark(#fff, #0d0a1c);
+    background: light-dark(#fff, #122238);
     box-shadow: var(--lift);
     visibility: hidden;
     opacity: 0;
@@ -393,7 +391,6 @@ html.home {
   font: 800 clamp(34px, 5.35vw, 96px)/0.96 var(--display);
   letter-spacing: -0.045em;
   text-transform: uppercase;
-  text-shadow: 0 2px 40px #07060f99;
 }
 :where(#home) .ln {
   display: block;
@@ -406,19 +403,14 @@ html.home {
 }
 :where(#home) .hero em {
   font-style: italic;
-  background: linear-gradient(96deg, #dc6bff, #a05bff 42%, #5fb4ff);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
   padding-right: 0.1em;
-  text-shadow: none;
 }
 :where(#home) .lede {
   max-width: 55ch;
   margin-top: 26px;
   font-size: clamp(16px, 1.25vw, 19px);
   line-height: 1.6;
-  color: #cdc5e6;
+  color: #ccd2da;
   text-wrap: pretty;
 }
 :where(#home) .ctas {
@@ -433,10 +425,10 @@ html.home {
   gap: 10px;
   margin-top: 34px;
   font-size: 15px;
-  color: #b4abd2;
+  color: #aeb6c2;
 }
 :where(#home) .fact .ic {
-  color: #7fe0b4;
+  color: #aabfda;
 }
 :where(#home) .hero .cslot {
   position: absolute;
@@ -483,7 +475,7 @@ html.home {
 /* ---------- Six shards ---------- */
 :where(#home) .six {
   padding-block: clamp(80px, 11vw, 160px) clamp(70px, 9vw, 130px);
-  background: linear-gradient(#07060f00 60%, var(--night));
+  background: linear-gradient(#11223800 60%, var(--night));
 }
 :where(#home) .shards {
   display: flex;
@@ -497,7 +489,7 @@ html.home {
   flex-direction: column;
   border: 1px solid #ffffff1c;
   border-radius: 22px;
-  background: linear-gradient(#1a123600, #120d25cc 55%);
+  background: #18283e;
   overflow: hidden;
   transition:
     flex-grow 0.7s var(--out),
@@ -505,12 +497,12 @@ html.home {
     background-color 0.4s;
 }
 :where(#home) .shard:hover {
-  border-color: #a884ff66;
+  border-color: #aabfda66;
 }
 :where(#home) .shard.on {
   flex-grow: 5.4;
-  border-color: #a884ff55;
-  background-color: #130d29b8;
+  border-color: #aabfda66;
+  background-color: #1e314a;
 }
 :where(#home) .shard h3 {
   position: absolute;
@@ -588,7 +580,7 @@ html.home {
 }
 :where(#home) .sbody p {
   max-width: 56ch;
-  color: #cdc5e6;
+  color: #ccd2da;
   line-height: 1.5;
 }
 :where(#home) .sbody > div > :nth-child(2) {
@@ -596,7 +588,7 @@ html.home {
   height: 100%;
   border-radius: 16px;
   overflow: hidden;
-  background: #07060f;
+  background: #0e1a29;
 }
 @media (max-width: 940px) {
   :where(#home) .shards {
@@ -704,7 +696,7 @@ html.home {
   left: 14px;
   padding: 5px 10px;
   border-radius: 8px;
-  background: #07060fc4;
+  background: #0e1a29d9;
   color: #fff;
   font-size: 14px;
   font-weight: 500;
@@ -723,7 +715,7 @@ html.home {
   touch-action: pan-y;
 }
 :where(#home) .wipe:has(:focus-visible) {
-  outline: 3px solid var(--cyan);
+  outline: 3px solid var(--sea);
   outline-offset: 3px;
 }
 :where(#home) .stack {
@@ -732,7 +724,7 @@ html.home {
   display: grid;
   place-items: center;
   container-type: size;
-  background: radial-gradient(70% 90% at 60% 40%, #2c1568, #0b0719) !important;
+  background: #21436f !important;
 }
 :where(#home) .stack > * {
   grid-area: 1/1;
@@ -745,14 +737,14 @@ html.home {
   width: min(78cqh, 64cqw);
   aspect-ratio: 4/5;
   border-radius: 18px;
-  background: linear-gradient(160deg, #c63bff, #2a10a0);
+  background: #d8612f;
   box-shadow: 0 40px 80px -20px #000;
 }
 :where(#home) .l1 {
   --dz: 40px;
   --dy: 9cqh;
   width: min(66cqh, 54cqw);
-  filter: drop-shadow(0 26px 26px #0a0320a0);
+  filter: drop-shadow(0 26px 26px #0b182899);
 }
 :where(#home) .l2 {
   --dz: 110px;
@@ -779,7 +771,7 @@ html.home {
   --mx: 62%;
   --my: 48%;
   --mr: 26%;
-  background: repeating-conic-gradient(#2c2642 0 25%, #1d1830 0 50%) 0 0/28px 28px !important;
+  background: repeating-conic-gradient(#2f4056 0 25%, #202f44 0 50%) 0 0/28px 28px !important;
   touch-action: pan-y;
 }
 :where(#home) .torch img {
@@ -799,7 +791,7 @@ html.home {
   bottom: 14px;
   padding: 6px 12px;
   border-radius: 9px;
-  background: #07060fc4;
+  background: #0e1a29d9;
   color: #fff;
   font-size: 14px;
 }
@@ -809,7 +801,7 @@ html.home {
   place-items: center;
   cursor: grab;
   touch-action: pan-y;
-  background: #0b0720 !important;
+  background: #0e1a29 !important;
 }
 :where(#home) .spin3:active {
   cursor: grabbing;
@@ -825,7 +817,7 @@ html.home {
 }
 :where(#home) .chainpic {
   position: relative;
-  background: repeating-conic-gradient(#2c2642 0 25%, #1d1830 0 50%) 0 0/28px 28px;
+  background: repeating-conic-gradient(#2f4056 0 25%, #202f44 0 50%) 0 0/28px 28px;
 }
 :where(#home) .chainpic img {
   position: absolute;
@@ -849,7 +841,7 @@ html.home {
   padding: 0;
   border: 0;
   background: none;
-  color: #b4abd2;
+  color: #aeb6c2;
   font:
     500 15px Geist,
     sans-serif;
@@ -860,7 +852,7 @@ html.home {
   content: '';
   width: 14px;
   height: 14px;
-  border: 2px solid #6b5aa0;
+  border: 2px solid #697e9a;
   border-radius: 50%;
   background: var(--night);
   transition: 0.25s;
@@ -873,15 +865,14 @@ html.home {
   bottom: 50%;
   height: 58px;
   width: 2px;
-  background: #3a2f60;
+  background: #354c69;
 }
 :where(#home) .chainkeys [aria-pressed='true'] {
   color: #fff;
 }
 :where(#home) .chainkeys [aria-pressed='true']::before {
-  border-color: #fff;
-  background: var(--violet);
-  box-shadow: 0 0 0 5px #7a3cff44;
+  border-color: var(--volt);
+  background: var(--volt);
 }
 :where(#home) .samples {
   display: grid;
@@ -916,7 +907,7 @@ html.home {
   bottom: 10px;
   padding: 5px 10px;
   border-radius: 8px;
-  background: #07060fc4;
+  background: #0e1a29d9;
   color: #fff;
   font:
     500 14px Geist,
@@ -937,7 +928,7 @@ html.home {
     flex: none;
     min-height: 44px;
     padding: 0 12px;
-    border: 1px solid #3a2f60;
+    border: 1px solid #354c69;
     border-radius: 10px;
   }
   :where(#home) .chainkeys button::before,
@@ -945,7 +936,7 @@ html.home {
     display: none;
   }
   :where(#home) .chainkeys [aria-pressed='true'] {
-    background: var(--violet);
+    background: var(--volt);
   }
   :where(#home) .samples .ex {
     aspect-ratio: 1;
@@ -1198,11 +1189,11 @@ html.home {
   position: absolute;
   inset: auto 0 0;
   padding: 90px 28px 26px;
-  background: linear-gradient(#07060f00, #07060fe0);
+  background: linear-gradient(#11223800, #0e1a29e8);
 }
 :where(#home) .f-3d p {
   max-width: 56ch;
-  color: #dcd4f2;
+  color: #dfe3e8;
 }
 :where(#home) .f-3d p b {
   color: #fff;
@@ -1314,7 +1305,7 @@ html.home {
 
 /* ---------- Uses ---------- */
 :where(#home) .uses {
-  background: #0b0817;
+  background: #0e1a29;
   color: var(--ink);
   overflow: hidden;
 }
@@ -1476,7 +1467,6 @@ html.home {
 :where(#home) .final em {
   display: block;
   font-style: italic;
-  color: #c9a6ff;
 }
 :where(#home) .final h2 span {
   display: block;
@@ -1484,7 +1474,7 @@ html.home {
 :where(#home) .final p {
   margin: 22px 0 32px;
   font-size: 18px;
-  color: #cdc5e6;
+  color: #ccd2da;
 }
 :where(#home) .final .cslot {
   position: absolute;
@@ -1512,7 +1502,7 @@ html.home {
 :where(#home) .foot {
   position: relative;
   z-index: 1;
-  background: #07060f;
+  background: #0e1a29;
   color: var(--ink);
   padding-block: 64px 40px;
   border-top: 1px solid #ffffff14;
@@ -1582,7 +1572,7 @@ html.home {
   z-index: 90;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle, #fff 0, #e3ccff 22%, #7a3cff 60%, #1a0b48);
+  background: radial-gradient(circle, #fff 0, #fbe6b0 22%, #f3b62b 60%, #15263c);
 }
 /* ---------- Refinements ---------- */
 :where(#home) .hero h1 {
@@ -1604,7 +1594,7 @@ html.home {
   }
 }
 :where(#home) .shard.on {
-  background: linear-gradient(#130d2900 60px, #130d29d9 124px);
+  background: linear-gradient(#1c2d4300 60px, #1c2d43f2 124px);
 }
 #home .foot nav a {
   color: var(--mute);
@@ -1623,7 +1613,7 @@ html.home {
   padding-top: clamp(64px, 8vw, 120px);
 }
 :where(#home) .spin3 {
-  background: linear-gradient(#030208, #0a0626 38%, #130c4a 70%, #17115c) !important;
+  background: linear-gradient(#01050b, #00122a 38%, #072145 70%, #01285c) !important;
 }
 :where(#home) .spin3 canvas {
   object-fit: contain;
@@ -1679,13 +1669,6 @@ html.home {
 }
 :where(#home) .snap * {
   transition: none !important;
-}
-:where(#home) .later {
-  display: block;
-  margin-top: 4px;
-  font-size: 13px;
-  font-style: normal;
-  color: var(--accent-ink);
 }
 :where(#home) .search input {
   flex: 1;

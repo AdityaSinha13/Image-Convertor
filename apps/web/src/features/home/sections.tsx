@@ -2,7 +2,6 @@ import { ArrowRight, Cpu, Download, Image as ImageIcon, Search } from 'lucide-re
 import { useDeferredValue, useState } from 'react';
 import { Link } from 'react-router';
 import { appPath, STUDIO_TOOLS, WORKSPACES } from '@/app/tools';
-import { V2_URL } from '@/app/version-two';
 import { GATED } from '@/lib/edition';
 import { useMedia } from '@/lib/use-media';
 import { art } from './art';
@@ -14,7 +13,7 @@ const lazy = { loading: 'lazy', decoding: 'async' } as const;
 const Count = ({ n }: { n: number }) => <b data-count={n}>{n}</b>;
 
 export const Why = () => (
-  <section className="why" id="about" tabIndex={-1}>
+  <section className="why light" id="about" tabIndex={-1}>
     <div className="wrap">
       <div className="shead">
         <h2>Built to stay with you</h2>
@@ -137,8 +136,6 @@ export function Uses() {
   );
 }
 
-const here = STUDIO_TOOLS.filter((t) => !t.milestone).length;
-
 export function AllTools() {
   const [text, setText] = useState('');
   const t = useDeferredValue(text.trim().toLowerCase());
@@ -147,24 +144,12 @@ export function AllTools() {
     tools: w.tools.filter((x) => `${w.name} ${x.name} ${x.about}`.toLowerCase().includes(t)),
   })).filter((w) => w.tools.length);
   return (
-    <section className="all" id="tools" tabIndex={-1}>
+    <section className="all light" id="tools" tabIndex={-1}>
       <div className="wrap">
         <div className="shead">
           <div>
             <h2>All {STUDIO_TOOLS.length} tools</h2>
-            {here < STUDIO_TOOLS.length && (
-              <p style={{ marginTop: 14 }}>
-                Version 3 is being built. {here} of them are here so far, and the rest are marked. All of them work in{' '}
-                {V2_URL ? (
-                  <a href={V2_URL} style={{ textDecoration: 'underline', textUnderlineOffset: 4 }}>
-                    version 2.0
-                  </a>
-                ) : (
-                  'version 2.0'
-                )}
-                .
-              </p>
-            )}
+            <p style={{ marginTop: 14 }}>They share one image library, so a picture you open in one is ready in all.</p>
           </div>
           <label className="search">
             <Search className="ic" aria-hidden />
@@ -187,10 +172,7 @@ export function AllTools() {
                     <Link to={appPath(x.path)}>
                       <x.icon className="ic" aria-hidden />
                       <b>{x.name}</b>
-                      <span>
-                        {x.about}
-                        {x.milestone && <em className="later">Not in version 3 yet</em>}
-                      </span>
+                      <span>{x.about}</span>
                     </Link>
                   </li>
                 ))}

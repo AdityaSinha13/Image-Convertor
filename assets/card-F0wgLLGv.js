@@ -1,0 +1,1 @@
+import{Zn as e,wn as t}from"./index-CbUNdNzN.js";var n=e(),r=({className:e,...r})=>n.jsx(`div`,{className:t(`rounded-lg border bg-card text-card-foreground shadow-card`,e),...r});export{r as t};

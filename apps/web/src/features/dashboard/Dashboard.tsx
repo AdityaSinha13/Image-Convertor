@@ -57,21 +57,13 @@ export function Dashboard() {
               {w.tools.map((t) => (
                 <li key={t.id}>
                   <Link to={appPath(t.path)} className="group flex min-h-16 items-center gap-3.5 border-b py-2">
-                    <t.icon
-                      className={cn(
-                        'size-5 shrink-0',
-                        t.milestone ? 'text-muted-foreground' : 'text-accent-foreground',
-                      )}
-                    />
+                    <t.icon className="size-5 shrink-0 text-accent-foreground" />
                     <span className="grid text-sm leading-snug text-muted-foreground">
                       <b className="text-[15px] font-semibold text-foreground group-hover:text-accent-foreground">
                         {t.name}
                       </b>
                       {t.about}
                     </span>
-                    {t.milestone && (
-                      <span className="ml-auto shrink-0 text-[13px] text-muted-foreground">Not here yet</span>
-                    )}
                   </Link>
                 </li>
               ))}

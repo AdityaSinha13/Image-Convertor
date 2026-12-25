@@ -1,12 +1,19 @@
 import { ALL_TOOLS, appPath, titleOf } from '../../src/app/tools';
 import { add, expect, openConverter, problems, ready, setSettings, test } from './base';
 
-test('opens every tool by its address, and marks the ones that are not here yet', async ({ page }) => {
+test('opens every tool by its address', async ({ page }) => {
+  test.slow();
   for (const t of ALL_TOOLS) {
     await page.goto(appPath(t.path));
     await expect(page.getByRole('heading', { level: 1, name: titleOf(t) })).toBeVisible();
     await expect(page).toHaveTitle(`${titleOf(t)} | PixelVolt`);
-    if (t.milestone) await expect(page.getByText(`moves here in milestone ${t.milestone}.`)).toBeVisible();
+    if (!t.milestone) continue;
+    await expect(page.locator('iframe')).toHaveAttribute('title', titleOf(t));
+    const view = page.frameLocator('iframe').locator('#main > .view');
+    await expect(view).toBeVisible({ timeout: 20000 });
+    await expect.poll(async () => (await view.innerText()).trim().length, { message: t.path }).toBeGreaterThan(20);
+    // The menu and top bar around it belong to version 3, so 2.0's stay out of sight
+    await expect(page.frameLocator('iframe').locator('#side, #bar').first()).toBeHidden();
   }
 });
 
@@ -45,7 +52,7 @@ test('search and single keys', async ({ page }) => {
   await page.keyboard.press('2');
   await expect(page).toHaveURL(/convert$/);
   await page.keyboard.press('Control+k');
-  await page.keyboard.type('amazon');
+  await page.keyboard.type('amazon preset');
   await expect(page.getByRole('option').first()).toContainText('Export presets');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/presets$/);

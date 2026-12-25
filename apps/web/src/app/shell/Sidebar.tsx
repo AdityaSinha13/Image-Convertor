@@ -31,9 +31,6 @@ function ToolLink({ tool, rail, nested }: { tool: Tool; rail: boolean; nested?: 
     >
       {(!nested || rail) && <tool.icon className="size-5 shrink-0 stroke-[1.7]" />}
       {!rail && <span className="truncate">{tool.name}</span>}
-      {!rail && tool.milestone && (
-        <span className="-mr-1 ml-auto shrink-0 text-xs font-normal text-muted-foreground">Soon</span>
-      )}
     </NavLink>
   );
   return rail ? <Tooltip label={tool.name}>{link}</Tooltip> : link;

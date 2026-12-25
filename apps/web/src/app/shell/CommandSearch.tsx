@@ -37,9 +37,8 @@ function useHits(): Hit[] {
       id: t.id,
       group: 'Tools',
       title: titleOf(t),
-      note: t.milestone ? 'Not in version 3 yet' : (workspaceOf(t)?.name ?? 'PixelVolt'),
+      note: workspaceOf(t)?.name ?? 'PixelVolt',
       icon: t.icon,
-      later: !!t.milestone,
       words: `${t.name} ${t.about} ${t.words}`,
       run: go(appPath(t.path)),
     }));
@@ -129,7 +128,7 @@ export function CommandSearch() {
   return (
     <Dialog.Root open={open} onOpenChange={change}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 animate-fade bg-[#0b0b10a6]" />
+        <Dialog.Overlay className="fixed inset-0 z-50 animate-fade bg-[#080f19a6]" />
         <Dialog.Content
           aria-describedby={undefined}
           className="fixed top-[min(12dvh,110px)] left-1/2 z-50 flex max-h-[min(620px,76dvh)] w-[min(640px,calc(100vw-24px))] -translate-x-1/2 animate-fade flex-col overflow-hidden rounded-lg border bg-card text-foreground shadow-lift outline-none"

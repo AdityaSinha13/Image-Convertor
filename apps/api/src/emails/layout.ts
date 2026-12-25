@@ -9,9 +9,9 @@ export const firstName = (fullName: string): string => fullName.split(' ')[0].sl
 
 const FONT = `font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif`;
 export const paragraph = (html: string): string =>
-  `<p style="margin:0 0 16px;${FONT};font-size:16px;line-height:1.6;color:#d9d3ee">${html}</p>`;
+  `<p style="margin:0 0 16px;${FONT};font-size:16px;line-height:1.6;color:#d7dce3">${html}</p>`;
 export const small = (html: string): string =>
-  `<p style="margin:0 0 10px;${FONT};font-size:14px;line-height:1.55;color:#a59dc2">${html}</p>`;
+  `<p style="margin:0 0 10px;${FONT};font-size:14px;line-height:1.55;color:#aeb6c2">${html}</p>`;
 
 export function layout({ title, preview, body }: { title: string; preview: string; body: string }): string {
   return `<!doctype html>
@@ -23,9 +23,9 @@ export function layout({ title, preview, body }: { title: string; preview: strin
 <meta name="supported-color-schemes" content="dark">
 <title>${escapeHtml(title)}</title>
 </head>
-<body style="margin:0;padding:0;background:#07060f">
+<body style="margin:0;padding:0;background:#112238">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(preview)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#07060f" style="background:#07060f">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#112238" style="background:#112238">
 <tr><td align="center" style="padding:32px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">
 <tr><td style="padding:0 6px 22px">
@@ -34,13 +34,13 @@ export function layout({ title, preview, body }: { title: string; preview: strin
 <td style="${FONT};font-size:20px;font-weight:700;letter-spacing:-.02em;color:#ffffff">PixelVolt</td>
 </tr></table>
 </td></tr>
-<tr><td bgcolor="#7a3cff" style="height:4px;line-height:4px;font-size:0;border-radius:16px 16px 0 0;background:#7a3cff;background-image:linear-gradient(100deg,#c63bff,#7a3cff 52%,#4f7dff)">&nbsp;</td></tr>
-<tr><td bgcolor="#131022" style="padding:34px 30px 24px;background:#131022;border-radius:0 0 16px 16px">
+<tr><td bgcolor="#f3b62b" style="height:4px;line-height:4px;font-size:0;border-radius:16px 16px 0 0;background:#f3b62b">&nbsp;</td></tr>
+<tr><td bgcolor="#1b2b40" style="padding:34px 30px 24px;background:#1b2b40;border-radius:0 0 16px 16px">
 <h1 style="margin:0 0 18px;${FONT};font-size:26px;line-height:1.2;letter-spacing:-.02em;font-weight:700;color:#ffffff">${escapeHtml(title)}</h1>
 ${body}
 </td></tr>
 <tr><td style="padding:22px 6px 0">
-${small(`PixelVolt sent this because someone used this address on <a href="${env.CLIENT_URL}" style="color:#b99bff">${escapeHtml(new URL(env.CLIENT_URL).host)}</a>. It is about your account, not advertising.`)}
+${small(`PixelVolt sent this because someone used this address on <a href="${env.CLIENT_URL}" style="color:#f6cf73">${escapeHtml(new URL(env.CLIENT_URL).host)}</a>. It is about your account, not advertising.`)}
 </td></tr>
 </table>
 </td></tr>

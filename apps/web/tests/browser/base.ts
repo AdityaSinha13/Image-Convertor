@@ -22,8 +22,10 @@ export const test = base.extend<{ watched: void; settled: void }>({
       const wrong: string[] = [];
       page.on('pageerror', (e) => wrong.push(`error: ${e.message}`));
       page.on('console', (m) => {
-        // The browser notes every refusal, such as a wrong password. Those are answers, not faults.
-        const refusal = /status of 4\d\d/.test(m.text()) && m.location().url.includes('/api/v1/');
+        // The browser notes every refusal, such as a wrong password, and requests a test cuts off. Those are not faults.
+        const refusal =
+          /status of 4\d\d|net::ERR_FAILED/.test(m.text()) &&
+          /\/api\/v1\/|\/v2\/$/.test(m.location().url.split('#')[0]);
         if (m.type() === 'error' && !refusal) wrong.push(`console: ${m.text()}`);
       });
       page.on('request', (r) => {

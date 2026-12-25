@@ -70,7 +70,10 @@ export function SettingsScreen() {
                     onChange={() => setSettings({ accent: k })}
                     className="absolute inset-0 cursor-pointer opacity-0"
                   />
-                  <i className="size-[18px] shrink-0 rounded-full" style={{ background: ACCENTS[k].light }} />
+                  <i
+                    className="size-[18px] shrink-0 rounded-full"
+                    style={{ background: `light-dark(${ACCENTS[k].light}, ${ACCENTS[k].dark})` }}
+                  />
                   {ACCENTS[k].label}
                 </label>
               ))}

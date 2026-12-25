@@ -1,4 +1,5 @@
 /* Keeps the open images and the lists, so closing the browser does not lose the session. */
+import { canvasBlob, copyCanvas, logos, type Pic } from '@pixelvolt/image-engine';
 import { insert, listItems, useLibrary, type ImageItem } from '@/stores/library';
 import { notify } from '@/stores/notes';
 import type { ImageQueue, Job } from '@/stores/queue';
@@ -144,6 +145,14 @@ async function restore(): Promise<void> {
     items.push(item);
     savedItems.set(item.id, { item, position });
   });
+  // Pictures used as watermarks
+  for (const key of new Set(items.map((it) => it.edits?.mark.logo).filter((k) => !!k))) {
+    const kept = await db.blobs.get(`logo:${key}`);
+    if (!kept || logos.has(key!)) continue;
+    const picture = await createImageBitmap(kept.blob);
+    logos.set(key!, copyCanvas(picture));
+    picture.close();
+  }
   // Images added while this was loading stay, after the older ones
   insert(items, true);
 
@@ -226,6 +235,17 @@ async function open(): Promise<SessionKind> {
   addEventListener('pagehide', () => void flushSession());
   soon();
   return 'kept';
+}
+
+/** A watermark picture made in the photo editor. Edits only hold its key. */
+export function keepLogo(key: string, picture: Pic): void {
+  if (logos.has(key)) return;
+  const copy = copyCanvas(picture);
+  logos.set(key, copy);
+  if (!on || !useSettings.getState().keep) return;
+  void canvasBlob(copy, 'image/png')
+    .then((blob) => db.blobs.put({ id: `logo:${key}`, blob }))
+    .catch(() => {});
 }
 
 /** Erases what is kept for next time. The open images stay open for this visit. */

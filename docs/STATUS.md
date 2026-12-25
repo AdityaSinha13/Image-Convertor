@@ -1,6 +1,13 @@
 # What is done
 
-Milestone 3, "Accounts, sign-in and access". 25 December 2026.
+Milestone 3, "Accounts, sign-in and access", and one addition after it. 25 December 2026.
+
+## Added after milestone 3
+
+- **Every tool opens inside version 3.** 23 of the 25 tools, and the Performance page, still run on the version 2.0 engine. The app opens 2.0 in a frame without its menu and top bar, and connects it: one image library both ways, edits that go along to the Converter, one search, one theme, one list of messages. They are rewritten in React in milestones 6 to 13. Until then they work as they did in 2.0.
+- **New colours and surfaces.** Ink blue, chalk and citrine. Flat, grained surfaces in place of gradients, glow and glass. The crystal, pictures, logo, emails and the 2.0 tools follow.
+- An image that is open in both parts is saved in this browser twice.
+- The ready-made templates, palettes and example projects of 2.0 keep their own colours, because they are content.
 
 ## New in this milestone
 
@@ -28,7 +35,7 @@ The order follows the plan of 17 milestones.
 | Projects saved to the account                                                 | Milestones 4 and 7 |
 | Recent projects, favourites and history on the dashboard                      | Milestone 5, 7     |
 | Cloud files and the asset library                                             | Milestone 6        |
-| 23 of the 25 tools                                                            | Milestones 6 to 13 |
+| Rewriting the 23 tools that run on the 2.0 engine                             | Milestones 6 to 13 |
 | Changing the email address, exporting and deleting an account                 | Milestone 5        |
 | Admin panel. Until then: `pnpm account`                                       | Milestone 14       |
 | Sharing, notifications from the server                                        | Milestone 15       |

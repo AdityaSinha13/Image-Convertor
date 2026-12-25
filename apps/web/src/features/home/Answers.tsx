@@ -85,18 +85,18 @@ const ANSWERS: Record<Question, { title: string; body: ReactNode }> = {
     ),
   },
   version: {
-    title: 'Version 3.0, in progress',
+    title: 'Version 3.0',
     body: (
       <>
         <p>
-          PixelVolt is being rebuilt so that it can offer cloud projects and heavier processing. Tools move over one
-          group at a time.
+          Every tool works in this version. The app around them is new. Inside, tools are being rewritten one group at a
+          time so that they can offer cloud projects and heavier processing later.
         </p>
         <List
           items={[
-            `Here now: ${GATED ? 'accounts, ' : ''}the Converter, export presets, search, themes and settings`,
-            'Files come out the same as in version 2.0',
-            'Every tool that has not moved yet is marked, and still works in version 2.0',
+            `New in version 3: ${GATED ? 'accounts, ' : ''}the Converter, export presets, search, themes and settings`,
+            'The other tools run on the version 2.0 engine, inside this app',
+            ...(GATED ? [] : ['Designs, scenes and assets from version 2.0 in this browser open here as they are']),
           ]}
         />
       </>

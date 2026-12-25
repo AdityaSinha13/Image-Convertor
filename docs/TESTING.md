@@ -8,12 +8,18 @@ Everything here was run on 25 December 2026, in Chromium 1243 (Playwright), on a
 | Shared rules                 | `pnpm test`         | 29 of 29 passed |
 | Engine unit tests            | `pnpm test`         | 65 of 65 passed |
 | App unit and component tests | `pnpm test`         | 51 of 51 passed |
-| Browser tests                | `pnpm test:browser` | 55 of 55 passed |
+| Browser tests                | `pnpm test:browser` | 63 of 63 passed |
 | Types, lint, formatting      | `pnpm check`        | No problems     |
 
 The server tests use a real MongoDB and send real emails over SMTP to a test inbox. They were run twice, once counting attempts in MongoDB and once in Redis. The browser tests run the finished app on the finished server, and start from registering.
 
 Every browser test also fails if the page throws an error or asks any other computer for anything. They include an automatic accessibility check (axe, WCAG 2.2 AA) of each screen. Automatic checks find only some accessibility problems.
+
+## Tools on the 2.0 engine: what is covered
+
+All 24 framed screens open by address. Images added, edited and removed on either side arrive on the other and stay that way after a reload. An edit goes along to the Converter. A tool saves a finished file, AI background removal runs, designs are kept, and search, keys, theme and messages reach across. The same on a plain file host. A tool opens after signing in again when the session had ended. The accessibility check covers five of these screens in both themes.
+
+Each tool's own features were tested for version 2.0 and are not all tested again here.
 
 ## Accounts: what is covered
 

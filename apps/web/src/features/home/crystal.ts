@@ -436,7 +436,7 @@ export function createCrystal(cv: HTMLCanvasElement): Crystal | null {
     g.clear(g.DEPTH_BUFFER_BIT);
     lay(tex.sky, 1);
     scene(false);
-    if (glow) lay(tex.a, 0.95, true);
+    if (glow) lay(tex.a, 0.22, true);
 
     // Slower devices get a lighter picture instead of a slow page
     slow = dt > 0.026 ? slow + 1 : Math.max(0, slow - 0.5);

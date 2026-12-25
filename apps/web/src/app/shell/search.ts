@@ -7,8 +7,6 @@ export interface Hit {
   note: string;
   icon: LucideIcon;
   words: string;
-  /** It is not here yet, so what already works comes first. */
-  later?: boolean;
   run(): void;
 }
 
@@ -43,8 +41,7 @@ export function rank(list: Hit[], text: string): Hit[] {
     if (name.startsWith(text.toLowerCase().trim())) score += 4;
     scored.push({
       hit,
-      score:
-        score / typed.length + (hit.group === 'Tools' ? 0.8 : hit.group === 'Actions' ? 0.5 : 0) - (hit.later ? 2 : 0),
+      score: score / typed.length + (hit.group === 'Tools' ? 0.8 : hit.group === 'Actions' ? 0.5 : 0),
     });
   }
   return scored

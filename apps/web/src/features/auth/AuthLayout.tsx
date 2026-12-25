@@ -35,7 +35,7 @@ export function AuthLayout() {
         <div
           ref={host}
           className="fixed inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `radial-gradient(#07060f33, #07060fd9), url(${crystalPicture})` }}
+          style={{ backgroundImage: `linear-gradient(#11223866, #112238e6), url(${crystalPicture})` }}
         />
         <div className="relative grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(440px,520px)]">
           <div className="flex flex-col px-5 pt-4 sm:px-10 lg:sticky lg:top-0 lg:h-dvh lg:px-14 lg:py-9">
@@ -55,14 +55,14 @@ export function AuthLayout() {
                 <h1 className="font-display text-[clamp(28px,4.3vw,64px)] leading-[1.02] font-[750] tracking-[-.035em] text-balance lg:max-w-[13ch]">
                   {title}
                 </h1>
-                <p className="mt-3 max-w-[46ch] text-[17px] leading-normal text-balance text-[#ded6f2] [text-shadow:0_1px_14px_#07060f] max-lg:mx-auto lg:mt-5">
+                <p className="mt-3 max-w-[46ch] text-[17px] leading-normal text-balance text-[#ccd2da] max-lg:mx-auto lg:mt-5">
                   {text}
                 </p>
               </motion.div>
             </AnimatePresence>
           </div>
           <div className="flex p-0 lg:p-3.5">
-            <main className="flex w-full flex-col justify-center rounded-t-[26px] border border-white/12 bg-[#0d0a1ccc] px-5 py-8 shadow-lift backdrop-blur-2xl backdrop-saturate-150 sm:px-11 max-lg:mx-auto max-lg:max-w-[600px] lg:rounded-[26px]">
+            <main className="flex w-full flex-col justify-center rounded-t-2xl border border-white/10 bg-card bg-(image:--grain) px-5 py-8 shadow-lift sm:px-11 max-lg:mx-auto max-lg:max-w-[600px] lg:rounded-2xl">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={pathname}

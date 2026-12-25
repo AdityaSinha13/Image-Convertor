@@ -69,4 +69,12 @@ Only one tab keeps the workspace. A second tab says so.
 
 ## Colours
 
-`styles/theme.css` holds the tokens. They use `light-dark()`, which has to reach the browser as written. The build is told which browsers to aim for so that it leaves it alone: its replacement works out each colour once for the whole page and breaks the parts of the home page that are always dark.
+`styles/theme.css` holds the tokens. The frame with the 2.0 tools gets the same ones. They use `light-dark()`, which has to reach the browser as written. The build is told which browsers to aim for so that it leaves it alone: its replacement works out each colour once for the whole page and breaks the parts of the home page that are always dark.
+
+## Tools that run on the 2.0 engine
+
+A tool with a `milestone` in `app/tools.ts` has not been rewritten yet. The shell shows it in a frame that holds version 2.0 (`features/studio/`). The frame stays open between tools and rests while another screen is in front.
+
+`public/embed/bridge.js` is a plain script that `tool-frame.ts` adds inside the frame. It sees the names 2.0 declares, so no file of 2.0 is changed. It takes over 2.0's addresses, so the browser's history belongs to version 3, and it passes images, edits, removals, settings, messages and "send to the converter" across. Which image here is which one there is written down in `pixelvolt-pairs` in local storage, together with recent removals, so that nothing removed comes back. `public/embed/look.css` hides 2.0's own menu and top bar.
+
+To move a tool to React, give it a route in `app/router.tsx` and remove its `milestone`. The bridge then sends people to the new screen by itself.

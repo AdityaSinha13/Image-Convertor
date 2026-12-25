@@ -380,14 +380,13 @@ test('says so when the server is away, and carries on when it is back', async ({
   await expect(h1(page)).toHaveText('Dashboard');
 });
 
-test('version 2.0 still works behind the sign-in', async ({ page }) => {
+test('the tools and version 2.0 itself work behind the sign-in', async ({ page }) => {
   await join(page.request);
   await page.goto('/app/3d');
-  await page.getByRole('link', { name: 'Open it in 2.0' }).click();
-  await expect(page).toHaveURL(/\/v2\/#\/app\/3d$/);
-  await expect(page.locator('canvas:visible').first()).toBeVisible({ timeout: 20000 });
+  await expect(page.frameLocator('iframe').locator('canvas:visible').first()).toBeVisible({ timeout: 20000 });
   // Its converter opens the hardest file and saves the hardest format
   await page.goto('/v2/#/app/image-studio/convert');
+  await expect(page.locator('#side')).toBeVisible();
   await page
     .locator('input[type=file]')
     .first()
@@ -452,4 +451,17 @@ test('accessibility and small screens', async ({ page }) => {
     await expect(h1(page)).toBeVisible();
     await check(name);
   }
+});
+
+test('a tool opens after signing in again when the session had ended', async ({ page, context }) => {
+  const email = newEmail();
+  await join(page.request, email);
+  await page.goto('/app/settings');
+  await expect(h1(page)).toHaveText('Settings');
+  await context.clearCookies();
+  await page.keyboard.press('3');
+  await expect(page).toHaveURL(/\/login\?next=%2Fapp%2Fimage-studio%2Fedit/, { timeout: 20000 });
+  await signIn(page, email);
+  await expect(h1(page)).toHaveText('Photo Editor');
+  await expect(page.frameLocator('iframe').getByText('Drop an image to edit')).toBeVisible({ timeout: 20000 });
 });

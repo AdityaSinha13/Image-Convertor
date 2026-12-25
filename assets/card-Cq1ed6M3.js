@@ -1,1 +1,0 @@
-import{Vn as e,mn as t}from"./index-CdcwJgjh.js";var n=e(),r=({className:e,...r})=>n.jsx(`div`,{className:t(`rounded-lg border bg-card text-card-foreground shadow-card`,e),...r});export{r as t};

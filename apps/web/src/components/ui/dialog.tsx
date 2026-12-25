@@ -19,7 +19,7 @@ export function Dialog({ open, onOpenChange, title, children, footer, width = 'd
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-50 animate-fade bg-[#0b0b10a6]" />
+        <D.Overlay className="fixed inset-0 z-50 animate-fade bg-[#080f19a6]" />
         <D.Content
           aria-describedby={undefined}
           className={cn(

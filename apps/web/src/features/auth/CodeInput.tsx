@@ -79,14 +79,14 @@ export function CodeInput({ value, onChange, onComplete, invalid, good, describe
             aria-invalid={invalid}
             aria-describedby={describedBy}
             className={cn(
-              'aspect-[5/6] w-full rounded-xl border bg-white/[.045] text-center font-display text-[clamp(22px,6vw,30px)] font-bold transition-[border-color,background-color,box-shadow] duration-200 outline-none focus:border-[#a27bff] focus:shadow-[0_0_0_4px_#8450ff38]',
+              'aspect-[5/6] w-full rounded-xl border bg-white/[.045] text-center font-display text-[clamp(22px,6vw,30px)] font-bold transition-[border-color,background-color,box-shadow] duration-200 outline-none focus:border-volt focus:shadow-[0_0_0_3px_#f3b62b33]',
               good
                 ? 'border-success bg-success/15 text-success'
                 : invalid
                   ? 'border-destructive'
                   : value[i]
-                    ? 'border-[#8f78d8] bg-white/[.09]'
-                    : 'border-[#4d4374]',
+                    ? 'border-[#7a899c] bg-white/[.09]'
+                    : 'border-input',
             )}
           />
         </motion.div>

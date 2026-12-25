@@ -391,7 +391,7 @@ function Footer({ onAsk }: { onAsk(q: Question): void }) {
           {ACCOUNTS && <Link to="/terms">Terms</Link>}
           {ask('docs', 'Documentation')}
           {ask('licences', 'Libraries and licences')}
-          {ask('version', 'Version 3.0, in progress')}
+          {ask('version', 'Version 3.0')}
         </nav>
         <p className="made">Pictures on this page were enlarged, edited or rendered with PixelVolt.</p>
       </div>

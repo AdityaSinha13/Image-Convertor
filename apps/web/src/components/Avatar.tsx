@@ -9,7 +9,7 @@ export function Avatar({ user, className }: { user: UserView; className?: string
     <span
       aria-hidden
       className={cn(
-        'grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-(image:--volt) text-[13px] font-semibold text-white uppercase select-none',
+        'grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-volt text-[13px] font-semibold text-on-volt uppercase select-none',
         className,
       )}
     >

@@ -40,8 +40,7 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command:
-        'pnpm build:static && pnpm vite preview --mode static --outDir dist-static --host 127.0.0.1 --port 4174 --strictPort --bypass-lock',
+      command: 'node tests/browser/static-site.mjs',
       url: 'http://127.0.0.1:4174',
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

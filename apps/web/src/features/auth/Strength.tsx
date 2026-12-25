@@ -1,7 +1,7 @@
 import { type Strength as Judged } from '@pixelvolt/shared';
 import { motion } from 'framer-motion';
 
-const COLOURS = ['#ff93a0', '#ff93a0', '#ffb45c', '#8fd16a', '#5fd39a'];
+const COLOURS = ['#ffa38f', '#ffa38f', '#f3b62b', '#b5cf72', '#7fd6a4'];
 
 /** Four bars and a sentence that says what to do next. */
 export const Strength = ({ judged }: { judged: Judged }) => (

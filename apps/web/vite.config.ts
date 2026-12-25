@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv, type HtmlTagDescriptor, type Plugin } from 'vite';
 
 const forMembers = (id: string): boolean =>
-  /\/src\/(app\/shell\/(AppShell|TopBar|Sidebar|AccountMenu)|features\/(account|converter|dashboard|planned|presets|settings|welcome)\/)/.test(
+  /\/src\/(app\/shell\/(AppShell|TopBar|Sidebar|AccountMenu)|features\/(account|converter|dashboard|studio|presets|settings|welcome)\/)/.test(
     id,
   );
 

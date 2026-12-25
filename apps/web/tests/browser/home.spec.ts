@@ -109,13 +109,7 @@ test('a browser without WebGL gets a still picture', async ({ page }) => {
 
 test('questions in the footer', async ({ page }) => {
   await page.goto('/');
-  for (const name of [
-    'Privacy',
-    'Documentation',
-    'Libraries and licences',
-    'Version 3.0, in progress',
-    'Keyboard shortcuts',
-  ]) {
+  for (const name of ['Privacy', 'Documentation', 'Libraries and licences', 'Version 3.0', 'Keyboard shortcuts']) {
     await page.locator('.foot').getByRole('button', { name }).click();
     await expect(page.getByRole('dialog', { name })).toBeVisible();
     await page.keyboard.press('Escape');

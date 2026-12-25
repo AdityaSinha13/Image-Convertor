@@ -27,10 +27,8 @@ const member = (load: () => Promise<ComponentType>) => {
   return <Screen />;
 };
 
-const plannedScreen = member(async () => (await import('@/features/planned/PlannedTool')).PlannedTool);
-const planned = [...STUDIO_TOOLS, PERFORMANCE]
-  .filter((t) => t.milestone)
-  .map<RouteObject>((t) => ({ path: t.path, element: plannedScreen }));
+/* The frame in the shell shows these, and stays open between them. */
+const framed = [...STUDIO_TOOLS, PERFORMANCE].filter((t) => t.milestone).map<RouteObject>((t) => ({ path: t.path }));
 
 /* A workspace address opens its main tool. "3d" and "projects" are tools themselves. */
 const fronts = WORKSPACES.filter((w) => !w.tools.some((t) => t.path === w.path)).map<RouteObject>((w) => ({
@@ -128,7 +126,7 @@ export const routes: RouteObject[] = [
                     element: member(async () => (await import('@/features/settings/SettingsScreen')).SettingsScreen),
                   },
                   account,
-                  ...planned,
+                  ...framed,
                   ...fronts,
                   { path: '*', element: <NotFound inside /> },
                 ],

@@ -35,7 +35,7 @@ const policy = (extra: Record<string, string[]> = {}) =>
     },
   });
 
-/** Pages go to the sign-in screen and come back afterwards. Anything else gets a plain 401. */
+/** Pages go to the sign-in screen and come back afterwards. Anything else, a frame included, gets a plain 401. */
 const membersOnly: RequestHandler = async (req, res, next) => {
   const opened = await whoIs(req, res);
   if (opened) {
@@ -45,6 +45,8 @@ const membersOnly: RequestHandler = async (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   if (
     req.method === 'GET' &&
+    // The sign-in page does not open in a frame. The app around the frame sends the person there.
+    req.get('sec-fetch-dest') !== 'iframe' &&
     req.accepts(['html', 'json']) === 'html' &&
     !/\.\w+$/.test(req.path.replace(/\.html$/, ''))
   )
@@ -87,7 +89,13 @@ function versionTwo(): Router {
       .use(membersOnly)
       // It was written before this server existed, with a few scripts inside the page, and its HEIC
       // reader writes code while it runs
-      .use(policy({ scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", 'blob:'] }))
+      // The app shows its tools in a frame
+      .use(
+        policy({
+          scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", 'blob:'],
+          frameAncestors: ["'self'"],
+        }),
+      )
       .get('/account.js', (_req, res) => {
         res
           .set('Cache-Control', 'no-store')

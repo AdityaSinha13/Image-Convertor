@@ -139,6 +139,20 @@ function read({ id, file }: ImageItem): void {
     });
 }
 
+/** Takes images out without a message, because a tool has already shown one and holds the way back. */
+export function dropItems(ids: string[]): void {
+  const { items } = useLibrary.getState();
+  const gone = new Set(ids.filter((id) => items[id]));
+  if (!gone.size) return;
+  useLibrary.setState((s) => ({
+    items: Object.fromEntries(Object.entries(s.items).filter(([id]) => !gone.has(id))),
+    order: s.order.filter((id) => !gone.has(id)),
+  }));
+  removed.forEach((f) => f([...gone]));
+  for (const id of gone) if (items[id].thumb) URL.revokeObjectURL(items[id].thumb);
+  results.forget([...gone]);
+}
+
 const UNDO_MS = 9000;
 
 export function removeItems(ids: string[]): void {

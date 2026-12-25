@@ -104,16 +104,16 @@ export const PRESETS: readonly Preset[] = [
   },
 ];
 
-/** Each accent has one shade for the light theme and one for the dark. */
+/** Each accent has one shade for the light theme and one for the dark. `on` is the text on the dark one, when not white. */
 export const ACCENTS = {
-  volt: { label: 'PixelVolt', light: '#6d2bf2', dark: '#8450ff' },
+  volt: { label: 'PixelVolt', light: '#22508d', dark: '#f3b62b', on: '#1c1604' },
   indigo: { label: 'Indigo', light: '#4b40e0', dark: '#665bf2' },
   violet: { label: 'Violet', light: '#7434db', dark: '#8149ee' },
   blue: { label: 'Blue', light: '#1d5fd6', dark: '#2c6be0' },
   teal: { label: 'Teal', light: '#0b7268', dark: '#0e7a6f' },
   rose: { label: 'Rose', light: '#c02561', dark: '#cb326c' },
   graphite: { label: 'Graphite', light: '#3b3b46', dark: '#62626f' },
-} as const;
+} as const satisfies Record<string, { label: string; light: string; dark: string; on?: string }>;
 export type Accent = keyof typeof ACCENTS;
 
 export interface Settings {
@@ -213,4 +213,6 @@ export function applyLook({ theme, accent }: Pick<Settings, 'theme' | 'accent'>)
   else root.dataset.mode = theme;
   root.style.setProperty('--al', ACCENTS[accent].light);
   root.style.setProperty('--ad', ACCENTS[accent].dark);
+  const { on = '#fff' } = ACCENTS[accent] as { on?: string };
+  root.style.setProperty('--on-accent', `light-dark(#fff, ${on})`);
 }

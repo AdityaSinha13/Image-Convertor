@@ -24,9 +24,14 @@ interface NotifyOptions {
   action?: { label: string; run(): void };
 }
 
-export function notify(text: string, { bad = false, action }: NotifyOptions = {}): void {
+/** Adds to the list only, for messages that are already on screen. */
+export function keepNote(text: string, bad: boolean): void {
   const note = { id: next++, text, bad, at: Date.now() };
   useNotes.setState((s) => ({ list: [note, ...s.list].slice(0, 40), unseen: s.unseen + 1 }));
+}
+
+export function notify(text: string, { bad = false, action }: NotifyOptions = {}): void {
+  keepNote(text, bad);
   const options = {
     duration: action ? 8000 : 5000,
     action: action && { label: action.label, onClick: () => action.run() },

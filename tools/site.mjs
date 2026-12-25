@@ -4,7 +4,7 @@
    pnpm site --app https://pixelvolt.example.com
 
    A plain file host has no server, so this copy has no accounts: everything in it is open to everyone. Version 2.0 stays
-   beside it in v2/, and tools that have not moved yet link there.
+   beside it in v2/, and most tools run from there, inside the app.
 
    With --app it becomes the front door of the real app: the home page, whose buttons open that address. */
 import { execFileSync } from 'node:child_process';
@@ -23,7 +23,7 @@ execFileSync(process.execPath, [join(web, 'node_modules/vite/bin/vite.js'), 'bui
   env: { ...process.env, VITE_SITE_URL: SITE, VITE_V2_URL: hasOld ? './v2/' : '', VITE_APP_URL: app },
 });
 // Old files have other names, so they would pile up
-for (const folder of ['assets', 'brand']) rmSync(join(root, folder), { recursive: true, force: true });
+for (const folder of ['assets', 'brand', 'embed']) rmSync(join(root, folder), { recursive: true, force: true });
 cpSync(join(web, 'dist-static'), root, { recursive: true });
 
 // Tells GitHub Pages to show the files as they are instead of turning README.md into the page

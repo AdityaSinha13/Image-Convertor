@@ -43,7 +43,7 @@ export function DropZone({ title, text, onImages, className }: DropZoneProps) {
         >
           HEIC
         </i>
-        <i className={cn(sheet, 'items-center justify-center border-transparent bg-primary text-white')}>
+        <i className={cn(sheet, 'items-center justify-center border-transparent bg-primary text-primary-foreground')}>
           <Upload className="size-[30px]" />
         </i>
       </div>

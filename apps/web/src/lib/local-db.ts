@@ -4,7 +4,7 @@ import type { ImageItem } from '@/stores/library';
 import type { Job, QueueOptions } from '@/stores/queue';
 
 /* A new database with its own name. Version 2.0 keeps its work in one called "pixelvolt",
-   which this version never opens. Moving that work across is milestone 13. */
+   which only the tools of 2.0 open, also where they run inside this app. */
 export const DB_NAME = 'pixelvolt-3';
 
 export type ImageRow = Pick<
@@ -20,7 +20,7 @@ export type JobRow = Omit<Job, 'out'> & {
 };
 
 export interface BlobRow {
-  /** 'file:', 'thumb:' or 'out:' and the id it belongs to. */
+  /** 'file:', 'thumb:', 'out:' or 'logo:' and the id it belongs to. */
   id: string;
   blob: Blob;
 }

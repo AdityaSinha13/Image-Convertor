@@ -12,15 +12,15 @@ export function Toaster({ top }: { top: boolean }) {
       expand
       gap={8}
       icons={{
-        success: <CircleCheck className="size-[19px] text-[#5fd39a]" />,
-        warning: <TriangleAlert className="size-[19px] text-ember" />,
+        success: <CircleCheck className="size-[19px] text-[#7fd6a4]" />,
+        warning: <TriangleAlert className="size-[19px] text-[#ff9a6b]" />,
       }}
       toastOptions={{
         unstyled: true,
         classNames: {
           toast:
-            'flex w-full min-h-12 items-center gap-2.5 rounded-[13px] bg-[#26252f] px-4 py-2 font-sans text-[15px] leading-snug text-white shadow-[0_12px_32px_-8px_#0007] sm:w-fit sm:max-w-[560px] sm:left-0 sm:right-0 sm:mx-auto',
-          actionButton: '-mr-2 ml-auto min-h-10 shrink-0 rounded-md px-2.5 font-semibold text-[#c9b3ff]',
+            'flex w-full min-h-12 items-center gap-2.5 rounded-[13px] bg-[#0c1724] px-4 py-2 font-sans text-[15px] leading-snug text-white shadow-[0_12px_32px_-8px_#0007] sm:w-fit sm:max-w-[560px] sm:left-0 sm:right-0 sm:mx-auto',
+          actionButton: '-mr-2 ml-auto min-h-10 shrink-0 rounded-md px-2.5 font-semibold text-[#f6cf73]',
         },
       }}
     />

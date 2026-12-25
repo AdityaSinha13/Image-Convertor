@@ -1,0 +1,22 @@
+/* Laid over 2.0 while it runs inside version 3. Version 3 has the menu and the top bar, so 2.0's are left out.
+   Colours come from version 3 as variables on <html>. */
+html.app body { background: var(--grain), var(--bg); }
+html.app .toast { background: #0c1724; }
+html.app #app { display: block; }
+html.app #side, html.app #bar, html.app #shade, html.app #veil .ic, html.app .skip { display: none !important; }
+html.app #scroll { height: 100%; }
+html.app .view:not(.full) { padding-top: 24px; }
+html.app .panel { top: 24px; max-height: calc(100vh - 48px); }
+html.app .stage { height: max(320px, calc(100vh - 228px)); }
+html.app .view.full { height: 100vh; }
+@container page (max-width: 880px) {
+  html.app .view.full { height: auto; min-height: 100vh; }
+  html.app .panel { max-height: none; }
+}
+@media (max-width: 640px) {
+  html.app .view:not(.full) { padding: 14px; }
+  html.app .view.full { height: auto; min-height: 100vh; }
+}
+
+/* Text on the accent colour can be dark or light */
+html.app .pri, html.app .sheets i:nth-child(3) { color: var(--on-accent); }

@@ -17,4 +17,11 @@ test('works from a plain file host', async ({ page }) => {
   await expect(page.getByText('Options changed')).toHaveCount(0);
   await expect(ready(page, '2 images ready')).toBeVisible();
   expect((await routes(page)).page).toBe(0);
+
+  // The tools of 2.0 run inside the app there too, and get the same images
+  await page.goto(`${site}#/app/automation/workspace`);
+  const tool = page.frameLocator('iframe');
+  await expect(tool.getByText('room.jpg').first()).toBeVisible({ timeout: 20000 });
+  await page.goto(`${site}#/app/3d`);
+  await expect(tool.locator('canvas:visible').first()).toBeVisible({ timeout: 20000 });
 });

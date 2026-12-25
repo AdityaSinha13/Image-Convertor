@@ -169,7 +169,7 @@ export function flyIn(root: HTMLElement, stage: Stage, go: () => void): void {
   const flash = document.createElement('div');
   flash.ariaHidden = 'true';
   flash.style.cssText =
-    'position:fixed;inset:0;z-index:90;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff 0,#e3ccff 22%,#7a3cff 60%,#1a0b48)';
+    'position:fixed;inset:0;z-index:90;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff 0,#fbe6b0 22%,#f3b62b 60%,#15263c)';
   document.body.append(flash);
   const t = gsap.timeline({
     onComplete: () => {
