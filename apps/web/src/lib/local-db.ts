@@ -1,0 +1,40 @@
+import Dexie, { type Table } from 'dexie';
+import type { Inspection, Output } from '@pixelvolt/image-engine';
+import type { ImageItem } from '@/stores/library';
+import type { Job, QueueOptions } from '@/stores/queue';
+
+/* A new database with its own name. Version 2.0 keeps its work in one called "pixelvolt",
+   which this version never opens. Moving that work across is milestone 13. */
+export const DB_NAME = 'pixelvolt-3';
+
+export type ImageRow = Pick<
+  ImageItem,
+  'id' | 'name' | 'ext' | 'kind' | 'w' | 'h' | 'alpha' | 'note' | 'edits' | 'rev' | 'addedAt'
+> &
+  Pick<Inspection, 'graphic' | 'look' | 'tone'> & { position: number; fileName: string };
+
+export type JobRow = Omit<Job, 'out'> & {
+  queue: string;
+  position: number;
+  out: Omit<Output, 'blob'> | null;
+};
+
+export interface BlobRow {
+  /** 'file:', 'thumb:' or 'out:' and the id it belongs to. */
+  id: string;
+  blob: Blob;
+}
+
+class LocalDb extends Dexie {
+  images!: Table<ImageRow, string>;
+  jobs!: Table<JobRow, string>;
+  blobs!: Table<BlobRow, string>;
+  meta!: Table<{ id: string; options: QueueOptions }, string>;
+
+  constructor() {
+    super(DB_NAME);
+    this.version(1).stores({ images: 'id, position', jobs: 'id, queue', blobs: 'id', meta: 'id' });
+  }
+}
+
+export const db = new LocalDb();

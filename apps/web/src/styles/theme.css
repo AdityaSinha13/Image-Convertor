@@ -1,0 +1,182 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: Geist;
+  src: url('../assets/fonts/geist.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Archivo;
+  src: url('../assets/fonts/archivo.woff2') format('woff2');
+  font-weight: 500 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Archivo;
+  src: url('../assets/fonts/archivo-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 500 900;
+  font-display: swap;
+}
+
+/* ---------- PixelVolt tokens ----------
+   The same values as version 2.0. light-dark() follows color-scheme, which data-mode sets on <html>. */
+:root {
+  color-scheme: light dark;
+  /* Accent for light and dark. The settings screen changes these two. */
+  --al: #6d2bf2;
+  --ad: #8450ff;
+  /* Brand */
+  --night: #07060f;
+  --violet: #7a3cff;
+  --magenta: #c63bff;
+  --cyan: #4cc3ff;
+  --ember: #ffb45c;
+  --volt: linear-gradient(100deg, #c63bff, #7a3cff 52%, #4f7dff);
+  /* Surfaces, text and lines */
+  --bg: light-dark(#f6f5fb, #0a0815);
+  --card: light-dark(#fff, #131022);
+  --sunk: light-dark(#eeecf7, #1e1934);
+  --stage: light-dark(#e6e3f1, #07060f);
+  --ink: light-dark(#16112b, #f3f0ff);
+  --mute: light-dark(#5b5475, #a59dc2);
+  --line: light-dark(#e2dff0, #272140);
+  --line2: light-dark(#c8c2de, #443b66);
+  --accent: light-dark(var(--al), var(--ad));
+  --accent-hi: color-mix(in srgb, var(--accent) 86%, light-dark(#000, #fff));
+  --accent-ink: light-dark(color-mix(in srgb, var(--al) 90%, #000), color-mix(in srgb, var(--ad) 52%, #fff));
+  --tint: light-dark(color-mix(in srgb, var(--al) 9%, #fff), color-mix(in srgb, var(--ad) 22%, #131022));
+  --ok: light-dark(#157347, #5fd39a);
+  --bad: light-dark(#b42336, #ff93a0);
+  --bad-bg: light-dark(#fdeef0, #38191f);
+  --check1: light-dark(#dedaea, #2c2642);
+  --check2: light-dark(#fff, #1d1830);
+  /* Depth and motion */
+  --shadow: 0 1px 2px light-dark(#16112b0d, #0006);
+  --lift: 0 18px 50px -18px light-dark(#2a175a47, #000c);
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  --display: Archivo, Geist, system-ui, sans-serif;
+}
+:root[data-mode='light'],
+.light {
+  color-scheme: light;
+}
+:root[data-mode='dark'],
+.night {
+  color-scheme: dark;
+}
+
+/* ---------- The same tokens under the names shadcn/ui components expect ---------- */
+@theme inline {
+  --font-sans: Geist, Inter, system-ui, sans-serif;
+  --font-display: var(--display);
+
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--card);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--accent);
+  --color-primary-hover: var(--accent-hi);
+  --color-primary-foreground: #fff;
+  --color-secondary: var(--sunk);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--sunk);
+  --color-muted-foreground: var(--mute);
+  --color-accent: var(--tint);
+  --color-accent-foreground: var(--accent-ink);
+  --color-destructive: var(--bad);
+  --color-destructive-soft: var(--bad-bg);
+  --color-success: var(--ok);
+  --color-border: var(--line);
+  --color-input: var(--line2);
+  --color-ring: var(--accent-ink);
+  --color-stage: var(--stage);
+  --color-ember: var(--ember);
+
+  --radius-lg: 16px;
+  --radius-md: 10px;
+  --radius-sm: 8px;
+  --shadow-card: var(--shadow);
+  --shadow-lift: var(--lift);
+  --ease-out-soft: var(--out);
+  --ease-spring: var(--spring);
+  --animate-pop: pop 0.18s var(--out);
+  --animate-fade: fade 0.18s ease-out;
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+    min-width: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line2) transparent;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 var(--font-sans);
+  }
+  h2 {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.3;
+  }
+  button:not(:disabled),
+  summary,
+  select,
+  [role='button'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+  main:focus {
+    outline: 0;
+  }
+  input::placeholder {
+    color: var(--mute);
+  }
+}
+
+/* The board that shows through see-through pictures */
+@utility checkerboard {
+  background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0 / 20px 20px;
+}
+@utility checkerboard-sm {
+  background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0 / 14px 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin {
+    animation: none !important;
+  }
+}

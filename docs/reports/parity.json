@@ -1,0 +1,40 @@
+{
+  "same": 654,
+  "different": [],
+  "routes": {
+    "worker": 370,
+    "page": 244
+  },
+  "files": [
+    "01mb.jpg",
+    "1.png",
+    "a.avif",
+    "a.bmp",
+    "a.gif",
+    "a.heic",
+    "a.tif",
+    "a.tiff",
+    "a.webp",
+    "anim.gif",
+    "anim.webp",
+    "b.tif",
+    "bad.jpg",
+    "broken.svg",
+    "empty.jpg",
+    "evil.svg",
+    "fake.png",
+    "late.heic",
+    "orient.tif",
+    "pages.tif",
+    "real.png",
+    "room.webp",
+    "rot.jpg",
+    "subject.webp",
+    "t.avif",
+    "t.gif",
+    "t.heic",
+    "t.tif",
+    "t.webp",
+    "v.svg"
+  ]
+}

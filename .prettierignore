@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+dist
+dist-static
+dist-harness
+playwright-report
+test-results
+tools/.*
+**/home.css
+**/crystal-shaders.ts
+**/crystal-mark.json
+apps/web/public

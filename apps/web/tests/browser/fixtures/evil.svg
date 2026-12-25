@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="100" onload="window.top.HACK=1"><script>window.top.HACK=1</script><defs><linearGradient id="g"><stop stop-color="red"/></linearGradient></defs><image xlink:href="https://evil.example/x.png" width="9" height="9"/><rect width="100" height="100" fill="url(#g)"/></svg>

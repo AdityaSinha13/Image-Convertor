@@ -1,0 +1,36 @@
+{
+  "name": "pixelvolt",
+  "version": "3.0.0-alpha.2",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @pixelvolt/web dev",
+    "build": "pnpm --filter @pixelvolt/web build",
+    "preview": "pnpm --filter @pixelvolt/web preview",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm -r test",
+    "test:browser": "pnpm --filter @pixelvolt/web test:browser",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build && pnpm test:browser",
+    "build:static": "pnpm --filter @pixelvolt/web build:static",
+    "licences": "node tools/licences.mjs",
+    "parity": "pnpm --filter @pixelvolt/image-engine build:harness && node tools/parity.mjs",
+    "speed": "node tools/speed.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-25T14:21:27.660Z",
+  "runs": 3,
+  "out": {
+    "100 photos to WebP": {
+      "v2": {
+        "read": 1848,
+        "took": 9320,
+        "bytes": 16955086
+      },
+      "v3": {
+        "read": 1806,
+        "took": 9700,
+        "bytes": 16955086
+      }
+    },
+    "100 photos to 800 px JPG": {
+      "v2": {
+        "read": 1803,
+        "took": 1168,
+        "bytes": 5595897
+      },
+      "v3": {
+        "read": 1814,
+        "took": 1400,
+        "bytes": 5595897
+      }
+    },
+    "20 photos to AVIF": {
+      "v2": {
+        "read": 573,
+        "took": 12030,
+        "bytes": 5123988
+      },
+      "v3": {
+        "read": 426,
+        "took": 12000,
+        "bytes": 5123988
+      }
+    },
+    "10 MB photo to WebP": {
+      "v2": {
+        "read": 440,
+        "took": 2433,
+        "bytes": 3867280
+      },
+      "v3": {
+        "read": 335,
+        "took": 2400,
+        "bytes": 3867280
+      }
+    },
+    "25 MB PNG to WebP": {
+      "v2": {
+        "read": 436,
+        "took": 1338,
+        "bytes": 1107040
+      },
+      "v3": {
+        "read": 325,
+        "took": 1300,
+        "bytes": 1107040
+      }
+    },
+    "10 MB photo under 1000 KB": {
+      "v2": {
+        "read": 414,
+        "took": 966,
+        "bytes": 1001954
+      },
+      "v3": {
+        "read": 335,
+        "took": 1000,
+        "bytes": 1001954
+      }
+    }
+  }
+}
